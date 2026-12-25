@@ -3,14 +3,13 @@ export function checkFetchStatus (response) {
     return response
   }
 
-  var error = new Error(response.statusText)
+  const error = new Error(response.statusText)
   error.response = response
   throw error
 }
 
-export const viewBreakpoints = {
-  sm: 576,
-  md: 768,
-  lg: 992,
-  xl: 1200
+export function filterAreas (areas, { types, term }) {
+  const keyword = term.trim().toLowerCase()
+
+  return areas.filter(area => types.includes(area.type) && area.name.toLowerCase().includes(keyword))
 }

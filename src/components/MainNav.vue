@@ -1,79 +1,30 @@
 <template>
-  <div :class="{'main-nav': true, 'main-nav--opened': active}">
-    <h1 class="app-title">
-      <img src="../assets/logo.png" alt="Logo Sadarkawasan" width="140">
+  <div class="px-8 pb-8">
+    <h1 class="app-title my-4">
+      <img src="../assets/logo.png" alt="Logo Sadarkawasan" width="140" class="mx-auto">
     </h1>
 
-    <p class="mb-4"><em>Mengetahui, memahami, menyadari ke mana kita akan pergi.</em></p>
+    <p class="mb-6 italic">Mengetahui, memahami, menyadari ke mana kita akan pergi.</p>
 
-    <div class="app-nav">
-      <b-nav vertical>
-        <li v-for="menu in menus" :key="menu.route">
-          <router-link :to="menu.route">
-            <span>{{ menu.icon }}</span>
+    <nav class="app-nav" aria-label="Menu utama">
+      <ul>
+        <li v-for="menu in menus" :key="menu.route" class="py-2">
+          <RouterLink
+            :to="menu.route"
+            class="border-b-3 border-transparent pb-0.5 whitespace-nowrap"
+            exact-active-class="is-active border-primary/30!"
+          >
+            <span class="mr-3" aria-hidden="true">{{ menu.icon }}</span>
             {{ menu.name }}
-          </router-link>
+          </RouterLink>
         </li>
-      </b-nav>
-    </div>
+      </ul>
+    </nav>
   </div>
 </template>
 
-<script>
-export default {
-  props: {
-    menus: {
-      type: Array,
-      default: function () {
-        return []
-      }
-    },
-    active: Boolean
-  }
-}
+<script setup>
+defineProps({
+  menus: { type: Array, default: () => [] }
+})
 </script>
-
-<style lang="scss">
-.main-nav {
-  position: fixed !important;
-  height: 100%;
-  padding: 0 2rem !important;
-  z-index: 1001;
-  background: #fff;
-  box-shadow: 1px 0 50px 10px rgba($green,0.09);
-
-}
-
-@include media-breakpoint-down(sm) {
-  .main-nav {
-    opacity: 0;
-    transform: translateX(-100%);
-    transition: all .3s ease-in-out;
-  }
-  .main-nav--opened {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-.app-title {
-  margin: 1rem 0;
-  font-size: 1.5rem;
-  text-align: center;
-}
-
-.app-nav {
-  li {
-    padding: .5rem 0;
-
-    span {
-      margin-right: .75rem;
-    }
-
-    .router-link-exact-active {
-      padding-bottom: 2px;
-      border-bottom: 3px solid rgba($primary,.3)
-    }
-  }
-}
-</style>

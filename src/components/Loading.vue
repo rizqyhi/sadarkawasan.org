@@ -1,7 +1,7 @@
 <template>
-  <div class="loading-wrapper">
+  <div class="text-center">
     <!-- By Sam Herbert (@sherb), for everyone. More @ http://goo.gl/7AJzbL -->
-    <svg width="44" height="44" viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg" stroke="#444">
+    <svg class="inline-block" role="img" aria-label="Memuat" width="44" height="44" viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg" stroke="#444">
       <g fill="none" fill-rule="evenodd" stroke-width="2">
         <circle cx="22" cy="22" r="1">
           <animate attributeName="r"
@@ -39,9 +39,3 @@
     </svg>
   </div>
 </template>
-
-<style>
-.loading-wrapper {
-  text-align: center
-}
-</style>

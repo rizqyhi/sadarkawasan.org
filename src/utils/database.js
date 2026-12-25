@@ -1,8 +1,8 @@
 import initSqlJs from 'sql.js'
-import wasmUrl from 'sql.js/dist/sql-wasm.wasm'
+import wasmUrl from 'sql.js/dist/sql-wasm.wasm?url'
 import { checkFetchStatus } from '@/utils'
 
-const DATABASE_URL = `${process.env.BASE_URL}data/sadarkawasan.sqlite`
+const DATABASE_URL = `${import.meta.env.BASE_URL}data/sadarkawasan.sqlite`
 
 let connection = null
 

@@ -1,0 +1,107 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "leaflet/dist/leaflet.css";
+
+/* The site only has a light appearance: "dark:" styles need an explicit .dark class */
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --radius: 0.5rem;
+  --background: #fff;
+  --foreground: #6c757d;
+  --card: #fff;
+  --card-foreground: #6c757d;
+  --popover: #fff;
+  --popover-foreground: #6c757d;
+  --primary: #007bff;
+  --primary-foreground: #fff;
+  --secondary: #e9ecef;
+  --secondary-foreground: #343a40;
+  --muted: #f8f9fa;
+  --muted-foreground: #6c757d;
+  --accent: #e9f6ec;
+  --accent-foreground: #343a40;
+  --destructive: #dc3545;
+  --border: #dee2e6;
+  --input: #ced4da;
+  --ring: #007bff;
+
+  --brand: #28a745;
+  --warning: #ffc107;
+  --sea: #d3f5fa;
+}
+
+@theme inline {
+  --font-sans: europa, sans-serif;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-brand: var(--brand);
+  --color-warning: var(--warning);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    background: #ebf2f1 url("../assets/bg.svg");
+  }
+
+  a {
+    @apply text-primary hover:text-primary/80;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* Keep Leaflet's own z-indexes (up to 1000) below menus and dialogs */
+.leaflet-container {
+  isolation: isolate;
+  z-index: 0;
+  font-family: inherit;
+  background: var(--sea);
+}
+
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity .5s;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-enter-active,
+  .fade-leave-active {
+    transition: none;
+  }
+}

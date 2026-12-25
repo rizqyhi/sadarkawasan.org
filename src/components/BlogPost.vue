@@ -1,45 +1,15 @@
 <template>
-  <div class="blog-post">
-    <h6 class="blog-post__title"><a :href="url" target="_blank">{{ title }} <span class="emojicon">↗</span></a></h6>
-    <div class="blog-post__content" v-html="content"></div>
-  </div>
+  <article class="mb-4 rounded-md border border-primary/5 bg-primary/1 p-4">
+    <h3 class="mb-2 font-medium">
+      <a :href="post.url" target="_blank" rel="noopener">{{ post.title }} <span aria-hidden="true">↗</span></a>
+    </h3>
+    <!-- eslint-disable-next-line vue/no-v-html -->
+    <div v-html="post.excerpt" />
+  </article>
 </template>
 
-<script>
-export default {
-  props: {
-    post: {
-      type: Object,
-      default () {
-        return {
-          id: 0,
-          url: '',
-          date: '',
-          title: '',
-          content: ''
-        }
-      }
-    }
-  },
-
-  data () {
-    return {
-      id: this.post.id,
-      url: this.post.url,
-      date: this.post.date,
-      title: this.post.title,
-      content: this.post.excerpt
-    }
-  }
-}
+<script setup>
+defineProps({
+  post: { type: Object, required: true }
+})
 </script>
-
-<style lang="scss">
-.blog-post {
-  margin-bottom: 1rem;
-  padding: 1rem;
-  border: 1px solid rgba($primary, .05);
-  background: rgba($primary, .01);
-  border-radius: $border-radius
-}
-</style>

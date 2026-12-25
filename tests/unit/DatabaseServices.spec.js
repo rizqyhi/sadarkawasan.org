@@ -1,22 +1,25 @@
-/**
- * @jest-environment node
- */
+// @vitest-environment node
 import fs from 'fs'
+import { createRequire } from 'node:module'
 import path from 'path'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import conservationAreaService from '@/services/conservationAreaService'
 import videoService from '@/services/videoService'
 import instagramFeedService from '@/services/instagramFeedService'
 import snapshot from '../../database/snapshot.json'
 
-jest.mock('sql.js/dist/sql-wasm.wasm', () => require.resolve('sql.js/dist/sql-wasm.wasm'))
+vi.mock('sql.js/dist/sql-wasm.wasm?url', () => ({
+  default: createRequire(import.meta.url).resolve('sql.js/dist/sql-wasm.wasm')
+}))
 
-const databaseFile = path.join(__dirname, '../../public/data/sadarkawasan.sqlite')
+const databaseFile = path.join(import.meta.dirname, '../../public/data/sadarkawasan.sqlite')
+let downloads = 0
 
 beforeAll(() => {
-  global.fetch = jest.fn(() => Promise.resolve({
-    status: 200,
-    arrayBuffer: () => Promise.resolve(fs.readFileSync(databaseFile))
-  }))
+  global.fetch = async () => {
+    downloads++
+    return { status: 200, arrayBuffer: async () => fs.readFileSync(databaseFile) }
+  }
 })
 
 describe('Reading data from the SQLite database', () => {
@@ -71,6 +74,6 @@ describe('Reading data from the SQLite database', () => {
   })
 
   it('downloads the database only once', () => {
-    expect(global.fetch).toHaveBeenCalledTimes(1)
+    expect(downloads).toBe(1)
   })
 })

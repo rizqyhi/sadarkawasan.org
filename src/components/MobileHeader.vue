@@ -1,74 +1,37 @@
 <template>
-  <div class="mobile-header d-block d-md-none">
-    <button
-      type="button"
-      class="hamburger hamburger--slider"
-      :class="{'is-active': isNavOpened}"
-      @click.prevent="toggleNav"
-    >
-      <span class="hamburger-box">
-        <span class="hamburger-inner"></span>
-      </span>
-    </button>
-    <span class="mobile-header__app-name">Sadar Kawasan</span>
-  </div>
+  <header class="fixed inset-x-0 top-0 z-10 flex h-15 items-center gap-2 bg-background px-3 shadow-[0_1px_10px_5px] shadow-brand/5 md:hidden">
+    <Sheet v-model:open="isNavOpened">
+      <SheetTrigger as-child>
+        <Button variant="ghost" size="icon-lg" aria-label="Buka menu" class="text-brand">
+          <Menu class="size-6" />
+        </Button>
+      </SheetTrigger>
+      <SheetContent side="left" class="overflow-y-auto">
+        <SheetTitle class="sr-only">Menu</SheetTitle>
+        <SheetDescription class="sr-only">Navigasi situs Sadar Kawasan</SheetDescription>
+        <MainNav :menus="menus" />
+      </SheetContent>
+    </Sheet>
+    <span class="text-lg">Sadar Kawasan</span>
+  </header>
 </template>
 
-<script>
-export default {
-  data () {
-    return {
-      isNavOpened: false
-    }
-  },
+<script setup>
+import { ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
+import { Menu } from '@lucide/vue'
+import MainNav from '@/components/MainNav.vue'
+import { Button } from '@/components/ui/button'
+import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 
-  watch: {
-    '$route.path': function (path) {
-      this.isNavOpened = false
-      this.$emit('nav-toggled', this.isNavOpened)
-    }
-  },
+defineProps({
+  menus: { type: Array, default: () => [] }
+})
 
-  methods: {
-    toggleNav () {
-      this.isNavOpened = !this.isNavOpened
-      this.$emit('nav-toggled', this.isNavOpened)
-    }
-  }
-}
+const route = useRoute()
+const isNavOpened = ref(false)
+
+watch(() => route.path, () => {
+  isNavOpened.value = false
+})
 </script>
-
-<style lang="scss">
-$hamburger-padding-x: 10px;
-$hamburger-padding-y: 0;
-$hamburger-layer-width: 24px;
-$hamburger-layer-spacing: 4px;
-$hamburger-layer-color: #28a745;
-$hamburger-types: (slider);
-@import "~hamburgers/_sass/hamburgers/hamburgers";
-
-.hamburger {
-  vertical-align: middle;
-
-  &:focus, &:active {
-    outline: none;
-    box-shadow: none
-  }
-}
-
-.mobile-header {
-  position: fixed;
-  width: 100%;
-  top: 0;
-  padding: 1rem;
-  z-index: 999;
-  background: #fff;
-  box-shadow: 0 1px 10px 5px rgba($green, .05)
-}
-.mobile-header__nav-toggle {
-  margin-right: 1rem;
-}
-.mobile-header__app-name {
-  font-size: 1.2rem;
-}
-</style>

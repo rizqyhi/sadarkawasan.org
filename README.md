@@ -8,12 +8,19 @@ Data-data di situs ini berasal dari berbagai sumber yang tercantum untuk tiap pr
 
 ## Menjalankan secara lokal
 
-Proyek ini membutuhkan Node.js 10.
+Proyek ini memakai Vue 3, Vite, Tailwind CSS, dan [shadcn-vue](https://www.shadcn-vue.com). Dibutuhkan Node.js 26 (atau 24.15+ / 22.22.2+).
 
 ```sh
 npm ci
 npm run serve
 ```
+
+- `npm run build` — membuat versi produksi di `dist`
+- `npm run preview` — menjalankan versi produksi secara lokal
+- `npm run test:unit` — menjalankan pengujian
+- `npm run lint` — memeriksa gaya penulisan kode
+
+Komponen shadcn-vue ada di `src/components/ui`. Untuk menambah komponen baru: `npx shadcn-vue@latest add <nama>`.
 
 Latar peta memakai Google Maps. Isi `VUE_APP_GMAPS_KEY` di `.env.local` untuk menghilangkan tanda air "For development purposes only".
 

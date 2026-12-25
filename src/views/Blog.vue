@@ -1,41 +1,25 @@
 <template>
-  <page class="blog-view">
-    <template slot="header">
-      <span class="emojicon">📰</span>
+  <Page>
+    <template #header>
+      <span class="mr-1" aria-hidden="true">📰</span>
       Blog dan tulisan
     </template>
 
-    <p class="mb-4">Kumpulan tulisan dan artikel blog dari pegiat kampanye #SadarKawasan. Tautan mengarah ke blog/situs lain.</p>
+    <p class="mb-6">Kumpulan tulisan dan artikel blog dari pegiat kampanye #SadarKawasan. Tautan mengarah ke blog/situs lain.</p>
 
-    <blog-post
-      v-for="post in posts"
-      :key="post.id"
-      :post="post" />
-  </page>
+    <BlogPost v-for="post in posts" :key="post.id" :post="post" />
+  </Page>
 </template>
 
-<script>
-import BlogPost from '@/components/BlogPost'
+<script setup>
+import { onMounted, shallowRef } from 'vue'
+import BlogPost from '@/components/BlogPost.vue'
+import Page from '@/components/Page.vue'
 import blogService from '@/services/blogService'
 
-export default {
-  components: { BlogPost },
+const posts = shallowRef([])
 
-  data () {
-    return {
-      posts: []
-    }
-  },
-
-  mounted () {
-    blogService.getAllPosts()
-      .then(posts => {
-        this.posts = this.posts.concat(posts)
-      })
-  }
-}
+onMounted(async () => {
+  posts.value = await blogService.getAllPosts()
+})
 </script>
-
-<style>
-
-</style>

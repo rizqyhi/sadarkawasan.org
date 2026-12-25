@@ -1,173 +1,57 @@
 <template>
-  <div class="conservation-area-view">
-    <l-map
-      :min-zoom="map.minZoom"
-      :center="map.center"
-      :max-bounds="map.maxBounds"
-      :options="map.options"
-      style="height: 100vh"
-      ref="caMap"
+  <AreaMap :max-bounds="[[-11, 95], [6, 141]]" class="h-[calc(100dvh-60px)]! md:h-dvh!">
+    <LControl position="topleft">
+      <MapSearchControl v-model="searchTerm" />
+    </LControl>
+
+    <LControl position="topleft">
+      <MapFilterControl v-model="typeFilters" />
+    </LControl>
+
+    <LMarker
+      v-for="area in filteredAreas"
+      :key="area.id"
+      :lat-lng="[area.lat, area.lng]"
+      :options="{ alt: area.name }"
+      :icon="getMarkerIcon(area.type)"
+      @click="showAreaDetail(area)"
     >
-      <l-control position="topleft">
-        <map-search-control v-model="searchTerm"></map-search-control>
-      </l-control>
-
-      <l-control position="topleft">
-        <map-filter-control v-model="typeFilters"></map-filter-control>
-      </l-control>
-
-      <v-tilelayer-googlemutant
-        :apikey="gmapsApiKey"
-        :options="{ type: 'terrain' }"
-        lang="id"
-        region="ID"
-      ></v-tilelayer-googlemutant>
-
-      <l-geo-json
-        :geojson="fallbackMapData"
-        :options-style="fallbackMapStyles"
-      ></l-geo-json>
-
-      <l-marker
-        v-for="area in filteredConservationAreas"
-        :key="area.id"
-        :lat-lng="[area.lat, area.lng]"
-        :title="area.name"
-        :icon="generateMarkerFor(area.type)"
-        @click="showAreaDetail(area)">
-        <l-tooltip>{{ area.name }}</l-tooltip>
-      </l-marker>
-    </l-map>
-  </div>
+      <LTooltip>{{ area.name }}</LTooltip>
+    </LMarker>
+  </AreaMap>
 </template>
 
-<script>
-import L from 'leaflet'
-import { LMap, LMarker, LTooltip, LControl, LGeoJson } from 'vue2-leaflet'
-import Vue2LeafletGoogleMutant from 'vue2-leaflet-googlemutant/Vue2LeafletGoogleMutant'
-import MapSearchControl from '@/components/MapSearchControl'
-import MapFilterControl from '@/components/MapFilterControl'
+<script setup>
+import { computed, onMounted, ref, shallowRef } from 'vue'
+import { useRouter } from 'vue-router'
+import { LControl, LMarker, LTooltip } from '@vue-leaflet/vue-leaflet'
+import AreaMap from '@/components/AreaMap.vue'
+import MapFilterControl from '@/components/MapFilterControl.vue'
+import MapSearchControl from '@/components/MapSearchControl.vue'
 import conservationAreaService from '@/services/conservationAreaService'
-import { checkFetchStatus } from '@/utils'
+import { filterAreas } from '@/utils'
+import { getMarkerIcon } from '@/utils/map'
 
-export default {
-  components: {
-    LMap,
-    LMarker,
-    LTooltip,
-    LControl,
-    LGeoJson,
-    MapSearchControl,
-    MapFilterControl,
-    'v-tilelayer-googlemutant': Vue2LeafletGoogleMutant
-  },
+const router = useRouter()
+const areas = shallowRef([])
+const searchTerm = ref('')
+const typeFilters = ref(['ca', 'sm', 'tn', 'thr', 'twa'])
 
-  data () {
-    return {
-      gmapsApiKey: process.env.VUE_APP_GMAPS_KEY,
-      map: {
-        minZoom: 5,
-        center: L.latLng(-2.5, 118),
-        maxBounds: L.latLngBounds(L.latLng(-11, 95), L.latLng(6, 141)),
-        options: {
-          zoomSnap: 0.5
-        }
-      },
-      fallbackMapData: null,
-      fallbackMapStyles: {
-        weight: 1,
-        color: '#28a745'
-      },
-      conservationAreas: [],
-      filteredConservationAreas: [],
-      typeFilters: ['ca', 'sm', 'tn', 'thr', 'twa'],
-      searchTerm: ''
-    }
-  },
+const filteredAreas = computed(() => filterAreas(areas.value, {
+  types: typeFilters.value,
+  term: searchTerm.value
+}))
 
-  watch: {
-    searchTerm () {
-      this.filterAreas()
-    },
-
-    typeFilters () {
-      this.filterAreas()
-    }
-  },
-
-  methods: {
-    resizeMap () {
-      this.$nextTick(() => {
-        let offset = (document.documentElement.clientWidth < 768) ? 60 : 0
-        this.$refs.caMap.$el.style.height = window.innerHeight - offset + 'px'
-      })
-    },
-
-    async getConservationAreas () {
-      try {
-        const areas = await conservationAreaService.getAll()
-        this.conservationAreas = areas
-        this.filterAreas()
-      } catch (e) {
-        console.log(e)
-      }
-    },
-
-    filterAreas () {
-      this.filteredConservationAreas = this.conservationAreas
-        .filter(area => {
-          return this.typeFilters.indexOf(area.type) > -1
-        })
-        .filter(area => {
-          return area.name.toLowerCase().search(this.searchTerm) > -1
-        })
-    },
-
-    generateMarkerFor (type = 'default') {
-      return L.icon({
-        iconUrl: require(`@/assets/marker-${type}.svg`),
-        shadowUrl: require('leaflet/dist/images/marker-shadow.png'),
-        iconSize: [25, 41],
-        iconAnchor: [12, 41],
-        popupAnchor: [1, -34],
-        tooltipAnchor: [16, -28],
-        shadowSize: [41, 41]
-      })
-    },
-
-    showAreaDetail (area) {
-      let slug = area.name.toLowerCase().trim().replace(/[\s\W-]+/g, '-')
-      this.$router.push(`/kawasan/${area.id}/${slug}`)
-    },
-
-    fetchFallbackMap () {
-      fetch('/data/indonesia.min.geojson')
-        .then(checkFetchStatus)
-        .then(response => response.json())
-        .then(data => {
-          this.fallbackMapData = data
-        })
-    }
-  },
-
-  mounted () {
-    this.getConservationAreas()
-    this.resizeMap()
-    window.addEventListener('resize', this.resizeMap)
-
-    this.$nextTick(() => {
-      this.$refs.caMap.mapObject.zoomControl.setPosition('bottomright')
-    })
-
-    this.fetchFallbackMap()
-  },
-
-  destroyed () {
-    window.removeEventListener('resize', this.resizeMap)
-  }
+function showAreaDetail (area) {
+  const slug = area.name.toLowerCase().trim().replace(/[\s\W-]+/g, '-')
+  router.push(`/kawasan/${area.id}/${slug}`)
 }
+
+onMounted(async () => {
+  try {
+    areas.value = await conservationAreaService.getAll()
+  } catch (err) {
+    console.error(err)
+  }
+})
 </script>
-
-<style>
-
-</style>
