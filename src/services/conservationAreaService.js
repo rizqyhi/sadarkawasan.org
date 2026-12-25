@@ -1,27 +1,22 @@
-import { db } from '../utils/Firebase'
+import { query } from '@/utils/database'
 
 export default {
-  async getAll () {
-    const areas = await db.collection('kawasan').get()
-    return areas.docs.map(doc => {
-      let { type, name, lat, lng } = doc.data()
-
-      return {
-        id: doc.id,
-        type,
-        name,
-        lat,
-        lng
-      }
-    })
+  getAll () {
+    return query('SELECT id, type, name, lat, lng FROM kawasan ORDER BY id')
   },
 
   async get (id) {
-    const area = await db.collection('kawasan').doc(id).get()
+    const [[area], boundaries, contacts, dataSources] = await Promise.all([
+      query('SELECT * FROM kawasan WHERE id = ?', [id]),
+      query('SELECT lat, lng FROM kawasan_boundaries WHERE kawasan_id = ? ORDER BY position', [id]),
+      query('SELECT name, address, phone FROM kawasan_contacts WHERE kawasan_id = ? ORDER BY position', [id]),
+      query('SELECT source FROM kawasan_sources WHERE kawasan_id = ? ORDER BY position', [id])
+    ])
 
-    return {
-      id: area.id,
-      ...area.data()
+    if (!area) {
+      throw new Error(`Conservation area "${id}" not found`)
     }
+
+    return { ...area, boundaries, contacts, dataSources }
   }
 }
