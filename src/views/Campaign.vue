@@ -1,110 +1,110 @@
 <template>
-  <page class="campaign-view">
-    <template slot="header">
-      <span class="emojicon">📣</span>
-      Media &amp; Kampanye
-    </template>
+  <Page>
+    <template #header>Media dan Kampanye</template>
 
-    <h3 class="section-title"><span class="emojicon">💁‍♂️</span> Video Edukasi</h3>
-    <hr>
-    <loading v-if="isLoadingVideos" />
-    <div class="row">
-      <div class="col" v-for="video in videos" :key="video.id">
-        <a href="#" class="video" v-b-modal.video-modal @click.prevent="currentVideoUrl = video.url">
-          <img :src="getVideoThumbnail(video.url)" alt="" class="img-fluid rounded">
-        </a>
-      </div>
-    </div>
+    <section>
+      <SectionTitle>Video edukasi</SectionTitle>
+      <LoadError v-if="videos.hasFailed" title="Video tidak dapat dimuat" @retry="load(videos)" />
+      <Loading v-else-if="videos.isLoading"><Skeleton class="aspect-video max-w-md rounded-xl" /></Loading>
+      <ul v-else class="grid gap-x-6 gap-y-8 sm:grid-cols-2">
+        <Reveal v-for="(video, i) in videos.items" :key="video.id" as="li" :order="i % 2">
+          <motion.button
+            type="button"
+            while-hover="hover"
+            :while-press="{ scale: 0.98 }"
+            :transition="slide"
+            class="group block w-full rounded-xl text-left outline-none focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            @click="play(video)"
+          >
+            <span class="relative block overflow-hidden rounded-xl bg-black">
+              <img :src="getVideoThumbnail(video.url)" alt="" class="aspect-video w-full object-cover">
+              <motion.span
+                :variants="{ hover: { scale: 1.15 } }"
+                :transition="slide"
+                class="absolute bottom-3 left-3 grid size-11 place-items-center rounded-full bg-black/75 text-white group-hover:bg-black"
+              >
+                <Play class="size-5 fill-current" aria-hidden="true" />
+              </motion.span>
+            </span>
+            <span class="mt-3 block font-bold"><span class="sr-only">Putar video: </span>{{ video.title }}</span>
+          </motion.button>
+        </Reveal>
+      </ul>
+    </section>
 
-    <b-modal id="video-modal" size="lg" centered :hide-header="true" :hide-footer="true">
-      <div class="embed-responsive embed-responsive-16by9">
-        <iframe class="embed-responsive-item" :src="currentVideoUrl+'?autoplay=1'" allowfullscreen></iframe>
-      </div>
-    </b-modal>
+    <section class="mt-14">
+      <SectionTitle>Dari Instagram</SectionTitle>
+      <LoadError v-if="feeds.hasFailed" title="Kiriman Instagram tidak dapat dimuat" @retry="load(feeds)" />
+      <Loading v-else-if="feeds.isLoading" />
+      <ul v-else class="grid items-start gap-4 sm:grid-cols-2 wide:grid-cols-3">
+        <Reveal v-for="(feed, i) in feeds.items" :key="feed.id" as="li" :order="i % 3"><InstagramPost :feed="feed" /></Reveal>
+      </ul>
+    </section>
 
-    <h3 class="section-title mt-5"><span class="emojicon">💁‍♀️</span> Feed Instagram</h3>
-    <hr>
-    <loading v-if="isLoadingInstagramFeeds" />
-    <div class="row">
-      <div class="col-md-3 mb-3" v-for="feed in instagramFeeds" :key="feed.id">
-        <a :href="`https://www.instagram.com/p/${feed.shortcode}`" class="video" target="_blank">
-          <img :src="feed.image_url" alt="" class="img-fluid rounded">
-        </a>
-      </div>
-    </div>
-  </page>
+    <Dialog v-model:open="isPlaying">
+      <DialogContent class="p-4 sm:max-w-4xl">
+        <DialogTitle class="pr-8 text-base">{{ currentVideo.title }}</DialogTitle>
+        <DialogDescription class="sr-only">Pemutar video</DialogDescription>
+        <iframe
+          class="aspect-video w-full rounded-md"
+          :src="`${currentVideo.url}?autoplay=1`"
+          :title="currentVideo.title"
+          allow="autoplay; encrypted-media; fullscreen"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allowfullscreen
+        />
+      </DialogContent>
+    </Dialog>
+  </Page>
 </template>
 
-<script>
-import videoService from '@/services/videoService'
+<script setup>
+import { onMounted, reactive, ref, shallowRef } from 'vue'
+import { Play } from '@lucide/vue'
+import { motion } from 'motion-v'
+import InstagramPost from '@/components/InstagramPost.vue'
+import LoadError from '@/components/LoadError.vue'
+import Loading from '@/components/Loading.vue'
+import Page from '@/components/Page.vue'
+import Reveal from '@/components/Reveal.vue'
+import SectionTitle from '@/components/SectionTitle.vue'
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
+import { Skeleton } from '@/components/ui/skeleton'
 import instagramFeedService from '@/services/instagramFeedService'
+import videoService from '@/services/videoService'
+import { slide } from '@/utils/motion'
 
-export default {
-  data () {
-    return {
-      videos: [],
-      currentVideoUrl: null,
-      isLoadingVideos: true,
-      instagramFeeds: [],
-      isLoadingInstagramFeeds: true
-    }
-  },
+const videos = reactive({ service: videoService, items: [], isLoading: true, hasFailed: false })
+const feeds = reactive({ service: instagramFeedService, items: [], isLoading: true, hasFailed: false })
+const currentVideo = shallowRef({})
+const isPlaying = ref(false)
 
-  methods: {
-    getVideoId (url) {
-      return url.match(/embed\/(.*)/)[1]
-    },
+function getVideoThumbnail (videoUrl) {
+  const videoId = videoUrl.match(/embed\/(.*)/)[1]
+  return `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`
+}
 
-    getVideoThumbnail (videoUrl) {
-      const videoId = this.getVideoId(videoUrl)
-      return `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`
-    },
+function play (video) {
+  currentVideo.value = video
+  isPlaying.value = true
+}
 
-    async loadVideos () {
-      try {
-        const videos = await videoService.getAll()
-        this.videos = this.videos.concat(videos)
-        this.isLoadingVideos = false
-      } catch (err) {
-        console.log(err)
-      }
-    },
+async function load (list) {
+  list.isLoading = true
+  list.hasFailed = false
 
-    async loadInstagramFeeds () {
-      try {
-        const instagramFeeds = await instagramFeedService.getAll()
-        this.instagramFeeds = this.instagramFeeds.concat(instagramFeeds)
-        this.isLoadingInstagramFeeds = false
-      } catch (err) {
-        console.log(err)
-      }
-    }
-  },
-
-  mounted () {
-    this.loadVideos()
-    this.loadInstagramFeeds()
+  try {
+    list.items = await list.service.getAll()
+  } catch (err) {
+    console.error(err)
+    list.hasFailed = true
+  } finally {
+    list.isLoading = false
   }
 }
+
+onMounted(() => {
+  load(videos)
+  load(feeds)
+})
 </script>
-
-<style lang="scss">
-.section-title {
-  font-size: 1.2rem
-}
-.video {
-  display: block;
-  position: relative;
-  box-shadow: 0 2px 20px 2px rgba($primary, .1);
-  transition: all .1s ease-in-out;
-
-  &:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 5px 20px 2px rgba($primary, .2);
-  }
-
-  img {
-    border-radius: 1rem;
-  }
-}
-</style>

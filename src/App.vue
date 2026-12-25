@@ -1,65 +1,39 @@
 <template>
-  <div id="app">
-    <mobile-header @nav-toggled="updateNavToggle" />
-    <b-container fluid>
-      <b-row>
-        <main-nav :menus="menus" :active="isNavOpened" class="col-md-3" />
-        <b-col col offset-md="3">
-          <transition name="fade" mode="out-in">
-            <router-view style="margin: 0 -15px;" />
-          </transition>
-        </b-col>
-      </b-row>
-    </b-container>
-  </div>
+  <MotionConfig reduced-motion="user">
+    <!-- "layout-root" keeps the sliding pill in place when the page behind it scrolls -->
+    <motion.aside layout-root class="fixed inset-y-0 left-0 z-10 hidden w-58 overflow-y-auto border-r bg-card wide:block">
+      <MainNav :menus="menus" />
+    </motion.aside>
+    <main class="pb-(--tabbar) wide:ml-58 wide:pb-0">
+      <RouterView v-slot="{ Component }">
+        <Transition mode="out-in" :css="false" @enter="fadeIn" @leave="fadeOut">
+          <!-- Keeps the search, filter and position of the map while reading about an area -->
+          <KeepAlive include="ConservationArea">
+            <component :is="Component" :key="$route.path" />
+          </KeepAlive>
+        </Transition>
+      </RouterView>
+    </main>
+    <TabBar :menus="menus" />
+  </MotionConfig>
 </template>
 
-<script>
-import MainNav from '@/components/MainNav'
-import MobileHeader from '@/components/MobileHeader'
-import menu from '@/services/menu'
+<script setup>
+import { animate, motion, MotionConfig } from 'motion-v'
+import MainNav from '@/components/MainNav.vue'
+import TabBar from '@/components/TabBar.vue'
+import menus from '@/services/menu'
+import { leave, shouldAnimate } from '@/utils/motion'
 
-export default {
-  components: { MainNav, MobileHeader },
-
-  data () {
-    return {
-      menus: menu,
-      isNavOpened: false
-    }
-  },
-
-  methods: {
-    updateNavToggle (open) {
-      this.isNavOpened = open
-    }
+function fade (page, opacity, options, done) {
+  if (shouldAnimate()) {
+    animate(page, { opacity }, options).then(done)
+  } else {
+    page.style.opacity = ''
+    done()
   }
 }
+
+const fadeIn = (page, done) => fade(page, [0, 1], { duration: 0.2, ease: 'easeOut' }, done)
+const fadeOut = (page, done) => fade(page, 0, leave, done)
 </script>
-
-<style lang="scss">
-html, body {
-  min-height: 100%;
-}
-html {
-  font-family: europa, sans-serif;
-}
-body {
-  background-color: #ebf2f1;
-  background-image: url('./assets/bg.svg');
-}
-#app {
-  padding-top: 60px;
-
-  @include media-breakpoint-up(md) {
-    padding-top: 0
-  }
-}
-
-.fade-enter-active, .fade-leave-active {
-  transition: opacity .5s;
-}
-.fade-enter, .fade-leave-to {
-  opacity: 0;
-}
-</style>

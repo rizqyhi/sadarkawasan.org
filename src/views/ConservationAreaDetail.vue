@@ -1,183 +1,133 @@
 <template>
-  <page class="conservation-area-type-view" v-if="conservationArea">
-    <template slot="header">
-      <loading v-if="loading" />
-      <span class="emojicon" v-if="!loading">🌏</span>
-      {{ conservationArea.name }}
+  <Page>
+    <template #before>
+      <RouterLink to="/" class="-ml-1 mb-4 inline-flex min-h-11 items-center gap-1 text-sm text-primary hover:underline">
+        <ChevronLeft class="size-5" aria-hidden="true" /> Peta Kawasan
+      </RouterLink>
     </template>
+    <template #header>
+      <Loading v-if="isLoading"><Skeleton class="h-10 w-3/4" /></Loading>
+      <template v-else-if="area">{{ area.name }}</template>
+      <template v-else>Kawasan tidak ditemukan</template>
+    </template>
+    <template v-if="!isLoading && !area" #intro>Alamatnya mungkin berubah. Cari kawasan ini lewat peta.</template>
 
-    <div style="margin: -2rem -2rem 0; margin-bottom: 2rem">
-      <l-map
-        :min-zoom="map.minZoom"
-        :center="map.center"
-        :options="map.options"
-        v-if="conservationArea"
-        style="height: 300px"
-        ref="caMap"
-      >
-        <v-tilelayer-googlemutant
-          :apikey="gmapsApiKey"
-          :options="{ type: 'terrain' }"
-          lang="id"
-          region="ID"
-        ></v-tilelayer-googlemutant>
+    <Loading v-if="isLoading"><Skeleton class="h-32 rounded-xl" /></Loading>
 
-        <l-geo-json
-          :geojson="fallbackMapData"
-          :options-style="fallbackMapStyles"
-        ></l-geo-json>
+    <template v-else-if="area">
+      <VisitPlate :type="area.type" />
 
-        <l-marker
-          :key="conservationArea.id"
-          :lat-lng="[conservationArea.lat, conservationArea.lng]"
-          :icon="generateMarkerFor(conservationArea.type)" />
-      </l-map>
-    </div>
+      <div class="mt-10 grid gap-10 wide:grid-cols-3">
+        <div class="space-y-10 wide:col-span-2">
+          <section>
+            <SectionTitle>Tentang kawasan</SectionTitle>
+            <p class="max-w-prose whitespace-pre-line">{{ area.description }}</p>
+          </section>
 
-    <div class="row">
-      <div class="col-md-8">
-        <h4 class="section-title"><span class="emojicon">💡</span> Detail Kawasan</h4>
-        <hr>
-        <p>{{ conservationArea.description }}</p>
+          <section v-if="splitNames(area.flora).length">
+            <SectionTitle>Flora</SectionTitle>
+            <SpeciesList :text="area.flora" />
+          </section>
 
-        <table class="table">
-          <tr>
-            <th width="20%">🗺 Luas</th>
-            <td>{{ conservationArea.area }}</td>
-          </tr>
-          <tr>
-            <th>🌲 Flora</th>
-            <td v-html="formatScientificName(conservationArea.flora)"></td>
-          </tr>
-          <tr>
-            <th>🦏 Fauna</th>
-            <td v-html="formatScientificName(conservationArea.fauna)"></td>
-          </tr>
-        </table>
+          <section v-if="splitNames(area.fauna).length">
+            <SectionTitle>Fauna</SectionTitle>
+            <SpeciesList :text="area.fauna" />
+          </section>
+        </div>
+
+        <aside class="space-y-10" aria-label="Lokasi dan narahubung">
+          <section>
+            <SectionTitle>Lokasi</SectionTitle>
+            <AreaMap class="h-60! rounded-xl" @ready="showArea">
+              <LPolygon v-if="area.boundaries.length" :lat-lngs="area.boundaries" class-name="map-boundary" />
+              <LMarker
+                :lat-lng="[area.lat, area.lng]"
+                :options="{ keyboard: false, interactive: false }"
+                :icon="getSignIcon(getVisitStatus(area.type).id, true)"
+              />
+            </AreaMap>
+            <p class="mt-4 text-sm whitespace-pre-line">{{ area.location }}</p>
+            <dl class="mt-4 text-sm">
+              <div v-for="fact in facts" :key="fact.label" class="flex justify-between gap-4 border-t py-2.5">
+                <dt class="text-muted-foreground">{{ fact.label }}</dt>
+                <dd class="text-right font-bold">{{ fact.value }}</dd>
+              </div>
+            </dl>
+          </section>
+
+          <section v-if="area.contacts.length">
+            <SectionTitle>Narahubung</SectionTitle>
+            <address v-for="(contact, i) in area.contacts" :key="i" class="mb-4 text-sm not-italic">
+              <strong class="block">{{ contact.name }}</strong>
+              <span class="block">{{ contact.address }}</span>
+              <span class="block">{{ contact.phone }}</span>
+            </address>
+          </section>
+        </aside>
       </div>
 
-      <div class="col">
-        <h4 class="section-title"><span class="emojicon">📍</span> Lokasi</h4>
-        <hr>
-        <p>{{ conservationArea.location }}</p>
-        <p>
-          <code>{{ Math.abs(conservationArea.lat).toFixed(5) }}</code><sup>&deg;</sup><span v-if="conservationArea.lat > 0"> LU</span><span v-else> LS</span><br>
-          <code>{{ conservationArea.lng.toFixed(5) }}</code><sup>&deg;</sup> BT
-        </p>
-
-        <h4 class="section-title mt-5"><span class="emojicon">☎</span> Narahubung</h4>
-        <hr>
-        <p v-for="(contact, i) in conservationArea.contacts" :key="i">
-          <strong>{{ contact.name }}</strong><br>
-          <span>{{ contact.address }}</span><br>
-          <span>{{ contact.phone }}</span>
-        </p>
-      </div>
-    </div>
-
-    <div class="row">
-      <div class="col-md-8">
-        <h4 class="section-title mt-5"><span class="emojicon">📑</span> Sumber Data</h4>
-        <hr>
-        <ol>
-          <li v-for="(source, i) in conservationArea.dataSources" :key="i">{{ source.source }}</li>
-        </ol>
-      </div>
-    </div>
-  </page>
+      <footer v-if="area.dataSources.length" class="mt-12 border-t pt-6 text-sm text-muted-foreground">
+        <h2 class="mb-1 font-bold">Sumber data</h2>
+        <ul>
+          <li v-for="(source, i) in area.dataSources" :key="i" class="wrap-anywhere">{{ source.source }}</li>
+        </ul>
+      </footer>
+    </template>
+  </Page>
 </template>
 
-<script>
-import L from 'leaflet'
-import { LMap, LMarker, LGeoJson } from 'vue2-leaflet'
-import Vue2LeafletGoogleMutant from 'vue2-leaflet-googlemutant/Vue2LeafletGoogleMutant'
+<script setup>
+import { computed, onMounted, ref, shallowRef } from 'vue'
+import { useRoute } from 'vue-router'
+import { ChevronLeft } from '@lucide/vue'
+import { LMarker, LPolygon } from '@vue-leaflet/vue-leaflet'
+import AreaMap from '@/components/AreaMap.vue'
+import Loading from '@/components/Loading.vue'
+import Page from '@/components/Page.vue'
+import SectionTitle from '@/components/SectionTitle.vue'
+import SpeciesList from '@/components/SpeciesList.vue'
+import VisitPlate from '@/components/VisitPlate.vue'
+import { Skeleton } from '@/components/ui/skeleton'
 import conservationAreaService from '@/services/conservationAreaService'
-import { checkFetchStatus } from '@/utils'
+import { getType, getVisitStatus } from '@/services/visitStatus'
+import { splitNames } from '@/utils'
+import { getSignIcon } from '@/utils/map'
 
-export default {
-  components: {
-    LMap,
-    LMarker,
-    LGeoJson,
-    'v-tilelayer-googlemutant': Vue2LeafletGoogleMutant
-  },
+const route = useRoute()
+const area = shallowRef(null)
+const isLoading = ref(true)
 
-  data () {
-    return {
-      gmapsApiKey: process.env.VUE_APP_GMAPS_KEY,
-      map: {
-        minZoom: 5,
-        center: L.latLng(-2.5, 118),
-        maxBounds: L.latLngBounds(L.latLng(-11, 95), L.latLng(6, 141)),
-        options: {
-          zoomSnap: 0.5
-        }
-      },
-      fallbackMapData: null,
-      fallbackMapStyles: {
-        weight: 1,
-        color: '#28a745'
-      },
-      loading: true,
-      conservationArea: null
-    }
-  },
+const facts = computed(() => {
+  const { type, area: size, lat, lng } = area.value
 
-  methods: {
-    async getConservationArea (id) {
-      try {
-        const area = await conservationAreaService.get(id)
-        this.conservationArea = area
-        this.loading = false
+  return [
+    { label: 'Jenis', value: getType(type).name },
+    { label: 'Luas', value: size.trim() },
+    { label: 'Lintang', value: `${formatDegrees(lat)} ${lat > 0 ? 'LU' : 'LS'}` },
+    { label: 'Bujur', value: `${formatDegrees(lng)} BT` }
+  ].filter(({ value }) => value)
+})
 
-        this.$nextTick(() => {
-          const map = this.$refs.caMap.mapObject
-          map.zoomControl.setPosition('bottomright')
-          map.flyTo(L.latLng(area.lat, area.lng))
-          L.polygon(area.boundaries.map(coord => [coord.lat, coord.lng])).addTo(map)
-        })
-      } catch (e) {
-        console.log(e)
-      }
-    },
+const formatDegrees = value => `${Math.abs(value).toLocaleString('id', { maximumFractionDigits: 5 })}°`
 
-    generateMarkerFor (type = 'default') {
-      return L.icon({
-        iconUrl: require(`@/assets/marker-${type}.svg`),
-        shadowUrl: require('leaflet/dist/images/marker-shadow.png'),
-        iconSize: [25, 41],
-        iconAnchor: [12, 41],
-        popupAnchor: [1, -34],
-        tooltipAnchor: [16, -28],
-        shadowSize: [41, 41]
-      })
-    },
+function showArea (map) {
+  const { lat, lng, boundaries } = area.value
 
-    fetchFallbackMap () {
-      fetch('/data/indonesia.min.geojson')
-        .then(checkFetchStatus)
-        .then(response => response.json())
-        .then(data => {
-          this.fallbackMapData = data
-        })
-    },
-
-    formatScientificName (text) {
-      return text
-        .replace(/(\(.*?\))/g, '<em>$1</em>')
-        .replace(/(,)/g, '<br>')
-    }
-  },
-
-  mounted () {
-    this.getConservationArea(this.$route.params.id)
-    this.fetchFallbackMap()
+  if (boundaries.length) {
+    map.fitBounds(boundaries.map(point => [point.lat, point.lng]), { padding: [16, 16], animate: false })
+  } else {
+    map.setView([lat, lng], 10, { animate: false })
   }
 }
-</script>
 
-<style>
-.section-title {
-  font-size: 1.2rem
-}
-</style>
+onMounted(async () => {
+  try {
+    area.value = await conservationAreaService.get(route.params.id)
+    document.title = `${area.value.name} – SadarKawasan`
+  } catch (err) {
+    console.error(err)
+  } finally {
+    isLoading.value = false
+  }
+})
+</script>

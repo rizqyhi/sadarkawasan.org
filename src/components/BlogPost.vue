@@ -1,45 +1,26 @@
 <template>
-  <div class="blog-post">
-    <h6 class="blog-post__title"><a :href="url" target="_blank">{{ title }} <span class="emojicon">↗</span></a></h6>
-    <div class="blog-post__content" v-html="content"></div>
-  </div>
+  <article class="border-t py-6">
+    <h2 class="text-xl font-bold">
+      <a :href="post.url" target="_blank" rel="noopener" class="hover:text-primary hover:underline">
+        {{ title }}<ExternalLink class="ml-2 inline size-4 text-muted-foreground" aria-label="(situs lain)" />
+      </a>
+    </h2>
+    <p class="mt-1 text-sm text-muted-foreground">
+      <time :datetime="post.publishedAt">{{ formatDate(new Date(post.publishedAt)) }}</time>
+    </p>
+    <p class="mt-3 line-clamp-4 max-w-prose">{{ excerpt }}</p>
+  </article>
 </template>
 
-<script>
-export default {
-  props: {
-    post: {
-      type: Object,
-      default () {
-        return {
-          id: 0,
-          url: '',
-          date: '',
-          title: '',
-          content: ''
-        }
-      }
-    }
-  },
+<script setup>
+import { computed } from 'vue'
+import { ExternalLink } from '@lucide/vue'
+import { formatDate, htmlToText } from '@/utils'
 
-  data () {
-    return {
-      id: this.post.id,
-      url: this.post.url,
-      date: this.post.date,
-      title: this.post.title,
-      content: this.post.excerpt
-    }
-  }
-}
+const props = defineProps({
+  post: { type: Object, required: true }
+})
+
+const title = computed(() => htmlToText(props.post.title))
+const excerpt = computed(() => htmlToText(props.post.excerpt))
 </script>
-
-<style lang="scss">
-.blog-post {
-  margin-bottom: 1rem;
-  padding: 1rem;
-  border: 1px solid rgba($primary, .05);
-  background: rgba($primary, .01);
-  border-radius: $border-radius
-}
-</style>

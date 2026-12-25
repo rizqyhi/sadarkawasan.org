@@ -1,69 +1,20 @@
 <template>
-  <div class="map-search-control">
-    <input
+  <div class="relative flex-1">
+    <Search class="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+    <Input
+      v-model="term"
       type="search"
-      class="form-control"
-      placeholder="Cari kawasan..."
-      :value="value"
-      @input="termChanged"
-    >
+      placeholder="Cari nama kawasan"
+      aria-label="Cari nama kawasan"
+      autocomplete="off"
+      class="h-11 border-0 bg-transparent pl-10 text-base shadow-none focus-visible:ring-0 md:text-base dark:bg-transparent"
+    />
   </div>
 </template>
 
-<script>
-import { viewBreakpoints } from '@/utils'
+<script setup>
+import { Search } from '@lucide/vue'
+import { Input } from '@/components/ui/input'
 
-export default {
-  props: {
-    value: {
-      type: String,
-      default: ''
-    }
-  },
-
-  methods: {
-    termChanged (event) {
-      setTimeout(() => {
-        this.$emit('input', event.target.value)
-      }, 150)
-    }
-  },
-
-  mounted () {
-    if (window.innerWidth < viewBreakpoints.sm) {
-      this.$el.style.width = window.innerWidth - 20 + 'px'
-    }
-  }
-}
+const term = defineModel({ type: String, default: '' })
 </script>
-
-<style lang="scss">
-.map-search-control {
-  width: 400px;
-  padding: .25rem .5rem;
-  border-radius: 4px;
-  background: #fff;
-  box-shadow: 0 1px 15px rgba(0,0,0,0.1);
-
-  &::before {
-    content: "\01F50D";
-    position: absolute;
-    top: 11px;
-    left: 1rem;
-    z-index: 1;
-    font-size: 1rem;
-  }
-
-  .form-control {
-    padding-left: 2.5rem;
-    border: none;
-    border-bottom: 2px solid transparent;
-    border-radius: 0;
-
-    &:focus {
-      border-bottom: 2px solid rgba($primary, .5);
-      box-shadow: none;
-    }
-  }
-}
-</style>

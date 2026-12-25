@@ -1,41 +1,43 @@
 <template>
-  <page class="blog-view">
-    <template slot="header">
-      <span class="emojicon">📰</span>
-      Blog dan tulisan
+  <Page>
+    <template #header>Blog dan Tulisan</template>
+    <template #intro>Kumpulan tulisan dari pegiat kampanye #SadarKawasan. Tautan mengarah ke blog lain.</template>
+
+    <LoadError v-if="hasFailed" title="Tulisan tidak dapat dimuat" @retry="load" />
+    <Loading v-else-if="isLoading" :rows="4" />
+    <p v-else-if="!posts.length">Belum ada tulisan.</p>
+    <template v-else>
+      <Reveal v-for="post in posts" :key="post.id"><BlogPost :post="post" /></Reveal>
     </template>
-
-    <p class="mb-4">Kumpulan tulisan dan artikel blog dari pegiat kampanye #SadarKawasan. Tautan mengarah ke blog/situs lain.</p>
-
-    <blog-post
-      v-for="post in posts"
-      :key="post.id"
-      :post="post" />
-  </page>
+  </Page>
 </template>
 
-<script>
-import BlogPost from '@/components/BlogPost'
+<script setup>
+import { onMounted, ref, shallowRef } from 'vue'
+import BlogPost from '@/components/BlogPost.vue'
+import LoadError from '@/components/LoadError.vue'
+import Loading from '@/components/Loading.vue'
+import Page from '@/components/Page.vue'
+import Reveal from '@/components/Reveal.vue'
 import blogService from '@/services/blogService'
 
-export default {
-  components: { BlogPost },
+const posts = shallowRef([])
+const isLoading = ref(true)
+const hasFailed = ref(false)
 
-  data () {
-    return {
-      posts: []
-    }
-  },
+async function load () {
+  isLoading.value = true
+  hasFailed.value = false
 
-  mounted () {
-    blogService.getAllPosts()
-      .then(posts => {
-        this.posts = this.posts.concat(posts)
-      })
+  try {
+    posts.value = await blogService.getAllPosts()
+  } catch (err) {
+    console.error(err)
+    hasFailed.value = true
+  } finally {
+    isLoading.value = false
   }
 }
+
+onMounted(load)
 </script>
-
-<style>
-
-</style>

@@ -2,44 +2,56 @@
   "name": "sadarkawasan",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+  },
   "scripts": {
-    "serve": "vue-cli-service serve",
-    "build": "vue-cli-service build",
-    "lint": "vue-cli-service lint",
-    "test:e2e": "vue-cli-service test:e2e",
-    "test:unit": "vue-cli-service test:unit"
+    "serve": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint .",
+    "test:unit": "vitest run",
+    "db:scrape": "node database/scrape.js",
+    "db:build": "node database/build.js"
   },
   "dependencies": {
-    "bootstrap-vue": "^2.0.0-rc.11",
-    "firebase": "^5.5.9",
-    "hamburgers": "^1.1.3",
-    "idb": "^4.0.0",
-    "register-service-worker": "^1.0.0",
-    "vue": "^2.5.17",
-    "vue-analytics": "^5.16.1",
-    "vue-router": "^3.0.1",
-    "vue2-leaflet": "^1.2.3",
-    "vue2-leaflet-googlemutant": "github:rizqyhi/vue2-leaflet-googlemutant#patch-localization",
-    "vuex": "^3.1.0"
+    "@lucide/vue": "^1.96.0",
+    "@vue-leaflet/vue-leaflet": "^0.10.1",
+    "@vueuse/core": "^15.1.0",
+    "class-variance-authority": "^0.7.1",
+    "cn": "^0.5.2",
+    "idb": "^8.0.4",
+    "leaflet": "^1.9.4",
+    "motion-v": "^2.15.0",
+    "register-service-worker": "^1.7.2",
+    "reka-ui": "^2.13.0",
+    "sql.js": "^1.17.0",
+    "tw-animate-css": "^1.5.0",
+    "vue": "^3.5.48",
+    "vue-router": "^5.7.7"
   },
   "devDependencies": {
-    "@vue/cli-plugin-babel": "^3.0.5",
-    "@vue/cli-plugin-e2e-cypress": "^3.0.5",
-    "@vue/cli-plugin-eslint": "^3.0.5",
-    "@vue/cli-plugin-pwa": "^3.0.5",
-    "@vue/cli-plugin-unit-jest": "^3.0.5",
-    "@vue/cli-service": "^3.0.5",
-    "@vue/eslint-config-standard": "^4.0.0",
-    "@vue/test-utils": "^1.0.0-beta.20",
-    "babel-core": "7.0.0-bridge.0",
-    "babel-eslint": "^10.0.1",
-    "babel-jest": "^23.6.0",
-    "eslint": "^5.8.0",
-    "eslint-plugin-vue": "^5.0.0-0",
-    "node-sass": "^4.9.0",
-    "sass-loader": "^7.0.1",
-    "style-resources-loader": "^1.2.1",
-    "vue-cli-plugin-style-resources-loader": "^0.1.3",
-    "vue-template-compiler": "^2.5.17"
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-vue": "^6.1.2",
+    "@vue/test-utils": "^2.6.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-vue": "^10.14.0",
+    "jsdom": "^31.3.0",
+    "neostandard": "^0.14.2",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.6",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2",
+    "workbox-build": "^7.4.1",
+    "workbox-window": "^7.4.1"
+  },
+  "overrides": {
+    "workbox-build": {
+      "glob": "^15.0.12"
+    },
+    "js-beautify": {
+      "glob": "^15.0.12",
+      "editorconfig": "^4.0.3"
+    }
   }
 }

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+    <meta name="dicoding:email" content="rizqy22@gmail.com">
+    <meta name="description" content="Mengetahui, memahami, menyadari ke mana kita akan pergi.">
+    <meta name="theme-color" content="#f1f9fa" data-theme="light" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#081c18" data-theme="dark" media="(prefers-color-scheme: dark)">
+    <script>
+      // Before the first paint, so the page never flashes in the wrong theme. See src/utils/theme.js
+      (function () {
+        var theme
+        try { theme = localStorage.getItem('theme') } catch (err) { /* storage is blocked */ }
+        var isDark = theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.classList.add(isDark ? 'dark' : 'light')
+      })()
+    </script>
+    <link rel="icon" href="/favicon.ico" sizes="48x48">
+    <link rel="icon" type="image/png" sizes="32x32" href="/img/icons/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/img/icons/favicon-16x16.png">
+    <link rel="apple-touch-icon" href="/img/icons/apple-touch-icon-180x180.png">
+    <link rel="manifest" href="/manifest.json">
+
+    <title>SadarKawasan</title>
+
+    <link rel="preconnect" href="https://tile.openstreetmap.org">
+    <link rel="preconnect" href="https://use.typekit.net">
+
+    <link rel="stylesheet" href="https://use.typekit.net/fqs7frz.css">
+  </head>
+  <body>
+    <noscript>
+      <strong>We're sorry but sadarkawasan doesn't work properly without JavaScript enabled. Please enable it to continue.</strong>
+    </noscript>
+    <div id="app"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

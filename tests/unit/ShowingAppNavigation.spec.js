@@ -1,31 +1,36 @@
-import { mount, createLocalVue } from '@vue/test-utils'
-import VueRouter from 'vue-router'
+import { flushPromises, mount } from '@vue/test-utils'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { createRouter, createWebHashHistory } from 'vue-router'
 import MainNav from '@/components/MainNav.vue'
 
-const localVue = createLocalVue()
-localVue.use(VueRouter)
-
-const router = new VueRouter()
 const menus = [
   { route: '/home', name: 'Peta Kawasan' },
-  { route: '/about', name: 'Tentang' },
+  { route: '/about', name: 'Tentang' }
 ]
 let wrapper
+let router
 
-beforeEach(() => {
+beforeEach(async () => {
+  const component = { template: '<div />' }
+
+  router = createRouter({
+    history: createWebHashHistory(),
+    routes: [
+      { path: '/', component },
+      ...menus.map(menu => ({ path: menu.route, component }))
+    ]
+  })
+  await router.push('/')
+
   wrapper = mount(MainNav, {
-    propsData: {
-      menus
-    },
-    stubs: ['b-nav'],
-    localVue,
-    router
+    props: { menus },
+    global: { plugins: [router] }
   })
 })
 
 describe('Showing app navigation', () => {
   it('render app name', () => {
-    expect(wrapper.contains('.app-title')).toBe(true)
+    expect(wrapper.find('.app-title').exists()).toBe(true)
   })
 
   it('render menu items from props', () => {
@@ -33,27 +38,31 @@ describe('Showing app navigation', () => {
   })
 
   it('render the link to the menu item correctly', () => {
-    expect(wrapper.find('.app-nav a').html()).toMatch('href="#/home"')
+    expect(wrapper.find('.app-nav a').attributes('href')).toBe('#/home')
   })
 
   describe('when a menu item is clicked', () => {
-    it('should update current route', () => {
-      wrapper.find('.app-nav a').trigger('click')
+    it('should update current route', async () => {
+      await wrapper.find('.app-nav a').trigger('click')
+      await flushPromises()
 
-      expect(wrapper.vm.$route.path).toMatch(menus[0].route)
+      expect(router.currentRoute.value.path).toBe(menus[0].route)
     })
 
-    it('should add active class to the clicked menu', () => {
-      wrapper.find('.app-nav a').trigger('click')
+    it('should add active class to the clicked menu', async () => {
+      await wrapper.find('.app-nav a').trigger('click')
+      await flushPromises()
 
-      expect(wrapper.find('.app-nav a').classes()).toContain('router-link-exact-active')
+      expect(wrapper.find('.app-nav a').classes()).toContain('is-active')
     })
 
-    it('should remove active class from other menu items', () => {
-      wrapper.find('.app-nav a').trigger('click')
-      wrapper.find('.app-nav li:nth-child(2) a').trigger('click')
+    it('should remove active class from other menu items', async () => {
+      await wrapper.find('.app-nav a').trigger('click')
+      await flushPromises()
+      await wrapper.find('.app-nav li:nth-child(2) a').trigger('click')
+      await flushPromises()
 
-      expect(wrapper.find('.app-nav a').classes()).not.toContain('router-link-exact-active')
+      expect(wrapper.find('.app-nav a').classes()).not.toContain('is-active')
     })
   })
 })

@@ -1,89 +1,63 @@
 <template>
-  <div class="map-filter-control">
-    <b-dropdown variant="link" text="🌲 Jenis Kawasan">
-      <b-dropdown-header>Kawasan Suaka Alam</b-dropdown-header>
-
-      <div
-        class="custom-control custom-checkbox"
-        v-for="areaType in ksaAreas"
-        :key="areaType.shortname"
-      >
-        <input
-          type="checkbox"
-          class="custom-control-input"
-          :id="`checkbox-${areaType.shortname}`"
-          :value="areaType.shortname"
-          v-model="selectedTypes"
-        >
-        <label
-          class="custom-control-label"
-          :for="`checkbox-${areaType.shortname}`"
-          v-text="areaType.name"
-        ></label>
-      </div>
-
-      <b-dropdown-header>Kawasan Pelestarian Alam</b-dropdown-header>
-
-      <div
-        class="custom-control custom-checkbox"
-        v-for="areaType in kpaAreas"
-        :key="areaType.shortname"
-        style="width: 200px"
-      >
-        <input
-          type="checkbox"
-          class="custom-control-input"
-          :id="`checkbox-${areaType.shortname}`"
-          :value="areaType.shortname"
-          v-model="selectedTypes"
-        >
-        <label
-          class="custom-control-label"
-          :for="`checkbox-${areaType.shortname}`"
-          v-text="areaType.name"
-        ></label>
-      </div>
-    </b-dropdown>
-  </div>
+  <DropdownMenu :modal="false">
+    <DropdownMenuTrigger as-child>
+      <Button variant="ghost" size="icon" class="relative size-11" :aria-label="label">
+        <SlidersHorizontal class="size-5" />
+        <span v-if="isFiltered" class="absolute top-2 right-2 size-2 rounded-full bg-primary" />
+      </Button>
+    </DropdownMenuTrigger>
+    <DropdownMenuContent align="end" class="w-64">
+      <template v-for="(group, index) in groups" :key="group.label">
+        <DropdownMenuSeparator v-if="index" />
+        <DropdownMenuGroup>
+          <DropdownMenuLabel class="text-xs text-muted-foreground">{{ group.label }}</DropdownMenuLabel>
+          <DropdownMenuCheckboxItem
+            v-for="areaType in group.types"
+            :key="areaType.shortname"
+            :model-value="selectedTypes.includes(areaType.shortname)"
+            class="min-h-11"
+            @update:model-value="toggle(areaType.shortname, $event)"
+            @select.prevent
+          >
+            {{ areaType.name }}
+            <VisitSign :status="areaType.visit" class="ml-auto size-5!" />
+          </DropdownMenuCheckboxItem>
+        </DropdownMenuGroup>
+      </template>
+    </DropdownMenuContent>
+  </DropdownMenu>
 </template>
 
-<script>
+<script setup>
+import { computed } from 'vue'
+import { SlidersHorizontal } from '@lucide/vue'
+import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger
+} from '@/components/ui/dropdown-menu'
+import VisitSign from '@/components/VisitSign.vue'
 import conservationAreaTypes from '@/services/conservationAreaTypes'
 
-export default {
-  props: {
-    value: {
-      type: Array,
-      default () {
-        return ['ca', 'sm', 'tn', 'thr', 'twa']
-      }
-    }
-  },
+const selectedTypes = defineModel({ type: Array, required: true })
 
-  data () {
-    return {
-      ksaAreas: conservationAreaTypes.filter(area => area.type === 'ksa'),
-      kpaAreas: conservationAreaTypes.filter(area => area.type === 'kpa'),
-      selectedTypes: this.value
-    }
-  },
+const groups = [
+  { label: 'Kawasan Suaka Alam', types: conservationAreaTypes.filter(area => area.type === 'ksa') },
+  { label: 'Kawasan Pelestarian Alam', types: conservationAreaTypes.filter(area => area.type === 'kpa') }
+]
+const isFiltered = computed(() => selectedTypes.value.length < conservationAreaTypes.length)
+const label = computed(() => isFiltered.value
+  ? `Pilih jenis kawasan, ${selectedTypes.value.length} dari ${conservationAreaTypes.length} dipilih`
+  : 'Pilih jenis kawasan'
+)
 
-  watch: {
-    selectedTypes (val) {
-      this.$emit('input', val)
-    }
-  }
+function toggle (type, isSelected) {
+  const others = selectedTypes.value.filter(selected => selected !== type)
+  selectedTypes.value = isSelected ? [...others, type] : others
 }
 </script>
-
-<style lang="scss">
-.map-filter-control {
-  border-radius: 4px;
-  background: #fff;
-  box-shadow: 0 1px 15px rgba(0,0,0,0.1);
-
-  .custom-checkbox {
-    margin: 0 1.5rem;
-  }
-}
-</style>

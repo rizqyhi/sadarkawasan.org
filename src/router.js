@@ -1,12 +1,9 @@
-import Vue from 'vue'
-import Router from 'vue-router'
-import ConservationArea from './views/ConservationArea'
+import { createRouter, createWebHistory } from 'vue-router'
+import ConservationArea from './views/ConservationArea.vue'
 
-Vue.use(Router)
-
-export default new Router({
-  mode: 'history',
-  base: process.env.BASE_URL,
+const router = createRouter({
+  history: createWebHistory(import.meta.env.BASE_URL),
+  scrollBehavior: (to, from, savedPosition) => savedPosition || { top: 0 },
   routes: [
     {
       path: '/',
@@ -16,27 +13,37 @@ export default new Router({
     {
       path: '/kawasan/:id/:slug',
       name: 'conservation.detail',
-      component: () => import(/* webpackChunkName: "conservation-are-type-view" */ './views/ConservationAreaDetail')
+      component: () => import('./views/ConservationAreaDetail.vue')
     },
     {
       path: '/jenis-kawasan',
       name: 'conservation.type',
-      component: () => import(/* webpackChunkName: "conservation-are-type-view" */ './views/ConservationAreaType')
+      meta: { title: 'Kenali Kawasan' },
+      component: () => import('./views/ConservationAreaType.vue')
     },
     {
       path: '/kampanye',
       name: 'campaign',
-      component: () => import(/* webpackChunkName: "campaign-view" */ './views/Campaign')
+      meta: { title: 'Kampanye' },
+      component: () => import('./views/Campaign.vue')
     },
     {
       path: '/blog',
       name: 'blog',
-      component: () => import(/* webpackChunkName: "blog-view" */ './views/Blog')
+      meta: { title: 'Blog' },
+      component: () => import('./views/Blog.vue')
     },
     {
       path: '/tentang',
       name: 'about',
-      component: () => import(/* webpackChunkName: "about-view" */ './views/About')
+      meta: { title: 'Tentang' },
+      component: () => import('./views/About.vue')
     }
   ]
 })
+
+router.afterEach(to => {
+  document.title = to.meta.title ? `${to.meta.title} – SadarKawasan` : 'SadarKawasan'
+})
+
+export default router

@@ -19,19 +19,19 @@ export default {
     })
 
     const cacheData = dbConnection.then(async db => {
-      let blogPosts = []
+      const blogPosts = []
       let blogPostsCursor = await db.transaction('blogPosts').store.openCursor(null, 'prev')
 
       while (blogPostsCursor) {
         blogPosts.push(blogPostsCursor.value)
-        blogPostsCursor = await blogPostsCursor.continue();
+        blogPostsCursor = await blogPostsCursor.continue()
       }
 
       return blogPosts
     })
 
     return networkData
-      .catch(err => {
+      .catch(() => {
         console.warn('Network failed, returning IDB cache')
 
         return cacheData

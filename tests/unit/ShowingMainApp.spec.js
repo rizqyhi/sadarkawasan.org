@@ -1,39 +1,41 @@
-import { mount, createLocalVue } from '@vue/test-utils'
-import VueRouter from 'vue-router'
-import App from '@/App'
-import MainNav from '@/components/MainNav'
+import { flushPromises, mount } from '@vue/test-utils'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { createMemoryHistory, createRouter } from 'vue-router'
+import App from '@/App.vue'
+import MainNav from '@/components/MainNav.vue'
+import menus from '@/services/menu'
 
-const localVue = createLocalVue()
-localVue.use(VueRouter)
-
-const router = new VueRouter()
-const menus = [
-  { route: 'home', name: 'Peta Kawasan' },
-  { route: 'about', name: 'Tentang' }
-]
 let wrapper
 
-beforeEach(() => {
-  wrapper = mount(App, {
-    propsData: { menus },
-    router,
-    localVue,
-    stubs: ['router-view', 'b-container', 'b-row', 'b-col', 'b-nav']
+beforeEach(async () => {
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: menus.map(menu => ({ path: menu.route, component: { template: `<p class="view">${menu.name}</p>` } }))
   })
+  await router.push('/tentang')
+
+  wrapper = mount(App, { global: { plugins: [router] }, attachTo: document.body })
 })
 
 describe('Showing main app', () => {
-  describe('render main navigation component', () => {
-    it('has menus data', () => {
-      expect(wrapper.vm.menus).not.toBeUndefined()
-    })
+  it('render main navigation component with every menu', () => {
+    const nav = wrapper.findComponent(MainNav)
 
-    it('render main navigation component', () => {
-      expect(wrapper.find(MainNav).exists()).toBe(true)
-    })
+    expect(nav.exists()).toBe(true)
+    expect(nav.findAll('.app-nav a')).toHaveLength(menus.length)
   })
 
-  it('render <router-view> component', () => {
-    expect(wrapper.find('router-view-stub').exists()).toBe(true)
+  it('render the current view', () => {
+    expect(wrapper.find('.view').text()).toBe('Tentang')
+  })
+
+  it('offers the same menu in the tab bar for small screens', async () => {
+    const tabBar = wrapper.find('.tab-bar')
+    expect(tabBar.findAll('a').map(link => link.attributes('href'))).toEqual(menus.map(menu => menu.route))
+    expect(tabBar.find('a[aria-current="page"]').text()).toBe('Tentang')
+
+    await tabBar.find('a[href="/blog"]').trigger('click')
+    await flushPromises()
+    expect(tabBar.find('a[aria-current="page"]').text()).toBe('Blog')
   })
 })

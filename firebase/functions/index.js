@@ -1,13 +1,12 @@
-const functions = require('firebase-functions');
-const admin = require('firebase-admin');
+// Keep the function on the 1st gen API it was written for
+const functions = require('firebase-functions/v1');
+const { initializeApp } = require('firebase-admin/app');
+const { getFirestore } = require('firebase-admin/firestore');
 const feedgram = require('./feedgram');
 
 // Initialize Firebase
-admin.initializeApp()
-const db = admin.firestore()
-db.settings({
-  timestampsInSnapshots: true
-})
+initializeApp()
+const db = getFirestore()
 
 /**
  * Fetch Instagram posts and save in Firestore

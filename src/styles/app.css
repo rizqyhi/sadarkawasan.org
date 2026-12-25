@@ -1,0 +1,302 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "leaflet/dist/leaflet.css";
+
+/* src/utils/theme.js puts .dark on <html>, from the visitor's choice or their system setting */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+  Palette from the logo:
+  deep green #155a4e, tree #2a9269, hill #61b666, leaf #99dc74,
+  lake #39c1f1, sky #e3f7fa, sun #ffe479, sun glow #e9f2db
+*/
+:root {
+  color-scheme: light;
+  --radius: 0.75rem;
+
+  --background: #f1f9fa;
+  --foreground: #0c2f29;
+  --card: #fff;
+  --card-foreground: #0c2f29;
+  --popover: #fff;
+  --popover-foreground: #0c2f29;
+  --primary: #155a4e;
+  --primary-foreground: #fff;
+  --secondary: #dceeef;
+  --secondary-foreground: #0c2f29;
+  --muted: #e5f3f4;
+  --muted-foreground: #435f59;
+  --accent: #d3f0f7;
+  --accent-foreground: #124c42;
+  --destructive: #b3202c;
+  --border: #c9dfdf;
+  --input: #66857f;
+  --ring: #155a4e;
+
+  /* Road sign colours: only ever used for the visiting status of an area
+     and for what may be done there.
+     Yellow and green come from the logo. It has no red, but a ban has to stay red. */
+  --sign-closed: #b3202c;
+  --sign-closed-ink: #fff;
+  --sign-limited: #ffe479;
+  --sign-limited-ink: #0c2f29;
+  --sign-open: #1f7a57;
+  --sign-open-ink: #fff;
+
+  /* The same colours for text on the page, where the yellow itself would be too light to read */
+  --sign-closed-text: #b3202c;
+  --sign-limited-text: #805300;
+  --sign-open-text: #1a6b4c;
+
+  --sea: #b0e4f7;
+  --land: #e9f2db;
+  --coast: #61b666;
+
+  --tabbar: calc(3.75rem + env(safe-area-inset-bottom));
+}
+
+.dark {
+  color-scheme: dark;
+
+  --background: #081c18;
+  --foreground: #e3f7fa;
+  --card: #102a25;
+  --card-foreground: #e3f7fa;
+  --popover: #16342e;
+  --popover-foreground: #e3f7fa;
+  --primary: #7fdcca;
+  --primary-foreground: #06231e;
+  --secondary: #1c3f38;
+  --secondary-foreground: #e3f7fa;
+  --muted: #17352f;
+  --muted-foreground: #b0cdc6;
+  --accent: #155a4e;
+  --accent-foreground: #e3f7fa;
+  --destructive: #ff9a9f;
+  --border: #25493f;
+  --input: #6d938a;
+  --ring: #7fdcca;
+
+  --sign-closed-text: #ff9a9f;
+  --sign-limited-text: #ffe479;
+  --sign-open-text: #86dc9f;
+
+  --sea: #0d3a4a;
+  --land: #23503b;
+  --coast: #43a16c;
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --muted-foreground: var(--foreground);
+    --border: var(--input);
+  }
+}
+
+@theme inline {
+  --font-sans: europa, system-ui, sans-serif;
+
+  /* Type sizes from Apple's scale: footnote, subhead, body, title 3 to large title */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.125rem;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.625rem;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.625rem;
+  --text-2xl: 1.375rem;
+  --text-2xl--line-height: 1.75rem;
+  --text-3xl: 1.75rem;
+  --text-3xl--line-height: 2.125rem;
+  --text-4xl: 2.125rem;
+  --text-4xl--line-height: 2.5rem;
+
+  /* From here on there is room for a sidebar; below it, a tab bar */
+  --breakpoint-wide: 56.25rem;
+
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 6px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-sign-closed: var(--sign-closed);
+  --color-sign-closed-ink: var(--sign-closed-ink);
+  --color-sign-limited: var(--sign-limited);
+  --color-sign-limited-ink: var(--sign-limited-ink);
+  --color-sign-open: var(--sign-open);
+  --color-sign-open-ink: var(--sign-open-ink);
+  --color-sign-closed-text: var(--sign-closed-text);
+  --color-sign-limited-text: var(--sign-limited-text);
+  --color-sign-open-text: var(--sign-open-text);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-base text-foreground;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  a:focus-visible,
+  summary:focus-visible,
+  .leaflet-container:focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@utility text-link {
+  @apply text-primary underline decoration-primary/40 underline-offset-3 hover:decoration-primary;
+}
+
+/* Keep Leaflet's own z-indexes (up to 1000) below menus and dialogs */
+.leaflet-container {
+  isolation: isolate;
+  z-index: 0;
+  font-family: inherit;
+  background: var(--sea);
+}
+
+.leaflet-container:focus-visible {
+  outline-offset: -3px;
+}
+
+/* Our own drawing of Indonesia. Hidden once a detailed base map covers it */
+.map-land {
+  fill: var(--land);
+  fill-opacity: 1;
+  stroke: var(--coast);
+  stroke-width: 1;
+  pointer-events: none;
+}
+
+.has-base-map .map-land {
+  display: none;
+}
+
+/* OpenStreetMap only has light tiles. Turning the hue back keeps water blue and forest green */
+.dark .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(1.2) contrast(.8);
+}
+
+.map-boundary {
+  fill: var(--primary);
+  fill-opacity: .15;
+  stroke: var(--primary);
+  stroke-width: 2;
+}
+
+/* The whole 32px box reacts to touch, however small the sign is drawn */
+.map-sign {
+  display: grid;
+  place-items: center;
+}
+
+.map-sign svg {
+  width: var(--sign-size, 1rem);
+  height: var(--sign-size, 1rem);
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / .35));
+  transition: width .15s, height .15s;
+}
+
+.map-sign:hover svg,
+.map-sign.is-active svg {
+  width: 2rem;
+  height: 2rem;
+}
+
+.leaflet-container .leaflet-bar {
+  border: 0;
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: 0 1px 4px rgb(0 0 0 / .25);
+}
+
+.leaflet-container .leaflet-bar a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--foreground);
+  background: var(--card);
+  border-color: var(--border);
+}
+
+.leaflet-container .leaflet-bar a:hover {
+  background: var(--muted);
+}
+
+.leaflet-container .leaflet-bar a.leaflet-disabled {
+  color: var(--muted-foreground);
+  background: var(--muted);
+}
+
+.leaflet-container .leaflet-control-attribution {
+  color: var(--foreground);
+  background: color-mix(in srgb, var(--card) 85%, transparent);
+}
+
+.leaflet-container .leaflet-control-attribution a {
+  color: var(--primary);
+}
+
+.leaflet-container .leaflet-tooltip {
+  padding: .25rem .625rem;
+  font-size: .8125rem;
+  color: var(--popover-foreground);
+  background: var(--popover);
+  border: 0;
+  border-radius: 6px;
+}
+
+.leaflet-container .leaflet-tooltip::before {
+  display: none;
+}
+
+/* Parts that appear while scrolling have to be on paper as well */
+@media print {
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+  }
+}

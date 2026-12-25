@@ -1,81 +1,51 @@
 <template>
-  <div class="row conservation-type">
-    <div class="col-md-3">
-      <h4 class="conservation-type__name">{{ name }}</h4>
+  <article class="grid gap-x-8 gap-y-4 border-t py-8 wide:grid-cols-3">
+    <div>
+      <div class="flex items-center gap-3">
+        <VisitSign :status="status.id" class="size-10" />
+        <div>
+          <h3 class="text-xl font-bold">{{ area.name }}</h3>
+          <p class="text-sm text-muted-foreground">{{ status.label }}</p>
+        </div>
+      </div>
     </div>
-    <div class="col">
-      <p class="conservation-type__description">{{ description }}</p>
-      <ul class="activities" v-if="activities">
-        <li
-          v-for="activity in activities"
-          :key="activity.name"
-          :class="['activity-item', `activity-item--${activity.type}`, activity.highlight && 'activity-item--highlight']"
-        >
-          <span class="emojicon" v-if="activity.type === 'do'">✅</span>
-          <span class="emojicon" v-else-if="activity.type === 'limited'">⚠</span>
-          <span class="emojicon" v-else>🚫</span>
-          {{ activity.name }}
+    <div class="wide:col-span-2">
+      <p class="max-w-prose">{{ area.description }}</p>
+      <ul class="mt-4 space-y-1.5">
+        <li v-for="activity in area.activities" :key="activity.name" :class="['flex items-start gap-2.5 text-sm', marks[activity.type].class]">
+          <component :is="marks[activity.type].icon" :class="['size-5 shrink-0', marks[activity.type].iconClass]" aria-hidden="true" />
+          <span>
+            <span class="sr-only">{{ marks[activity.type].label }}: </span>
+            <strong v-if="activity.type !== 'do'">{{ activity.type === 'dont' ? `Tidak untuk ${activity.name.toLowerCase()}` : activity.name }}</strong>
+            <template v-else>{{ activity.name }}</template>
+          </span>
         </li>
       </ul>
+      <Button as-child variant="outline" class="mt-5 h-11">
+        <RouterLink :to="{ path: '/', query: { jenis: area.shortname } }">
+          <Map aria-hidden="true" /> Lihat {{ area.name }} di peta
+        </RouterLink>
+      </Button>
     </div>
-  </div>
+  </article>
 </template>
 
-<script>
-export default {
-  props: {
-    area: Object
-  },
+<script setup>
+import { computed } from 'vue'
+import { Ban, Check, Map } from '@lucide/vue'
+import { Button } from '@/components/ui/button'
+import VisitSign from '@/components/VisitSign.vue'
+import { getVisitStatus } from '@/services/visitStatus'
+import { signs } from '@/utils/signs'
 
-  data () {
-    return {
-      type: this.area && this.area.type,
-      name: this.area && this.area.name,
-      description: this.area && this.area.description,
-      activities: this.area && this.area.activities
-    }
-  }
+const props = defineProps({
+  area: { type: Object, required: true }
+})
+
+const marks = {
+  do: { icon: Check, label: 'Boleh', class: 'text-sign-open-text' },
+  limited: { icon: signs.limited.icon, label: 'Dibatasi', class: 'text-sign-limited-text', iconClass: signs.limited.class },
+  dont: { icon: Ban, label: 'Dilarang', class: 'text-sign-closed-text' }
 }
+const status = computed(() => getVisitStatus(props.area.shortname))
 </script>
-
-<style lang="scss">
-.conservation-type {
-  margin-bottom: 2rem;
-}
-.conservation-type__name {
-  font-size: 1rem;
-  font-weight: bold;
-}
-.activities {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.activity-item {
-  display: inline-block;
-  margin: 0 .5rem .5rem 0;
-  padding: .15rem 1rem;
-  border: 1px solid $green;
-  border-radius: 100px;
-  color: $green;
-  box-shadow: 1px 1px 10px 2px rgba($green, .05);
-  font-size: .9rem
-}
-.activity-item--dont {
-  background: $red;
-  border-color: $red;
-  color: #fff;
-  box-shadow: 1px 1px 10px 2px rgba($red, .1)
-}
-.activity-item--limited {
-  background: $yellow;
-  border-color: $yellow;
-  color: #fff;
-  box-shadow: 1px 1px 10px 2px rgba($yellow, .1)
-}
-.activity-item--highlight {
-  background: $green;
-  color: #fff;
-  box-shadow: 1px 1px 10px 2px rgba($green, .1)
-}
-</style>
