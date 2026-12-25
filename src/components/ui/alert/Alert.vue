@@ -1,5 +1,6 @@
 <script setup>
 import { cn } from "cn";
+import { alertVariants } from ".";
 
 const props = defineProps({
   class: {
@@ -7,13 +8,15 @@ const props = defineProps({
     required: false,
     skipCheck: true,
   },
+  variant: { type: null, required: false },
 });
 </script>
 
 <template>
   <div
-    data-slot="sheet-header"
-    :class="cn('flex flex-col gap-1.5 p-4', props.class)"
+    data-slot="alert"
+    :class="cn(alertVariants({ variant }), props.class)"
+    role="alert"
   >
     <slot />
   </div>

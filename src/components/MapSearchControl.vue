@@ -1,12 +1,13 @@
 <template>
-  <div class="relative w-[min(400px,calc(100vw-20px))] rounded-md bg-background px-2 py-1 shadow-lg">
-    <Search class="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2" aria-hidden="true" />
+  <div class="relative flex-1">
+    <Search class="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
     <Input
       v-model="term"
       type="search"
-      placeholder="Cari kawasan..."
-      aria-label="Cari kawasan"
-      class="border-0 pl-9 text-base shadow-none md:text-base"
+      placeholder="Cari nama kawasan"
+      aria-label="Cari nama kawasan"
+      autocomplete="off"
+      class="h-11 border-0 bg-transparent pl-10 text-base shadow-none focus-visible:ring-0 md:text-base dark:bg-transparent"
     />
   </div>
 </template>

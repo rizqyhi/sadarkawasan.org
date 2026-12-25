@@ -1,33 +1,50 @@
 <template>
-  <div class="mb-8 grid gap-2 md:grid-cols-4 md:gap-8">
-    <h4 class="font-bold">{{ area.name }}</h4>
-    <div class="md:col-span-3">
-      <p class="mb-4">{{ area.description }}</p>
-      <ul v-if="area.activities" class="flex flex-wrap gap-2">
-        <li v-for="activity in area.activities" :key="activity.name">
-          <Badge variant="outline" :class="['px-4 py-1 text-sm whitespace-normal', getStyle(activity)]">
-            <span aria-hidden="true">{{ icons[activity.type] }}</span>
-            {{ activity.name }}
-          </Badge>
+  <article class="grid gap-x-8 gap-y-4 border-t py-8 wide:grid-cols-3">
+    <div>
+      <div class="flex items-center gap-3">
+        <VisitSign :status="status.id" class="size-10" />
+        <div>
+          <h3 class="text-xl font-bold">{{ area.name }}</h3>
+          <p class="text-sm text-muted-foreground">{{ status.label }}</p>
+        </div>
+      </div>
+    </div>
+    <div class="wide:col-span-2">
+      <p class="max-w-prose">{{ area.description }}</p>
+      <ul class="mt-4 space-y-1.5">
+        <li v-for="activity in area.activities" :key="activity.name" class="flex items-start gap-2.5 text-sm">
+          <component :is="marks[activity.type].icon" class="size-5 shrink-0" aria-hidden="true" />
+          <span>
+            <span class="sr-only">{{ marks[activity.type].label }}: </span>
+            <strong v-if="activity.type !== 'do'">{{ activity.type === 'dont' ? `Tidak untuk ${activity.name.toLowerCase()}` : activity.name }}</strong>
+            <template v-else>{{ activity.name }}</template>
+          </span>
         </li>
       </ul>
+      <Button as-child variant="outline" class="mt-5 h-11">
+        <RouterLink :to="{ path: '/', query: { jenis: area.shortname } }">
+          <Map aria-hidden="true" /> Lihat {{ area.name }} di peta
+        </RouterLink>
+      </Button>
     </div>
-  </div>
+  </article>
 </template>
 
 <script setup>
-import { Badge } from '@/components/ui/badge'
+import { computed } from 'vue'
+import { Ban, Check, Map, TriangleExclamationPoint } from '@lucide/vue'
+import { Button } from '@/components/ui/button'
+import VisitSign from '@/components/VisitSign.vue'
+import { getVisitStatus } from '@/services/visitStatus'
 
-defineProps({
+const props = defineProps({
   area: { type: Object, required: true }
 })
 
-const icons = { do: '✅', limited: '⚠️', dont: '🚫' }
-
-function getStyle ({ type, highlight }) {
-  if (type === 'dont') return 'border-destructive bg-destructive text-white'
-  if (type === 'limited') return 'border-warning bg-warning text-neutral-900'
-
-  return highlight ? 'border-brand bg-brand text-white' : 'border-brand text-brand'
+const marks = {
+  do: { icon: Check, label: 'Boleh' },
+  limited: { icon: TriangleExclamationPoint, label: 'Dibatasi' },
+  dont: { icon: Ban, label: 'Dilarang' }
 }
+const status = computed(() => getVisitStatus(props.area.shortname))
 </script>

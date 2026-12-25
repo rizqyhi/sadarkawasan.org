@@ -1,30 +1,37 @@
 <template>
-  <div class="px-8 pb-8">
-    <h1 class="app-title my-4">
-      <img src="../assets/logo.png" alt="Logo Sadarkawasan" width="140" class="mx-auto">
-    </h1>
-
-    <p class="mb-6 italic">Mengetahui, memahami, menyadari ke mana kita akan pergi.</p>
+  <div class="flex flex-col gap-6 p-4">
+    <RouterLink to="/" class="app-title flex items-center gap-3 px-2 pt-2">
+      <img src="../assets/logo.png" alt="" class="size-12">
+      <span class="text-xl leading-tight font-bold">Sadar<br>Kawasan</span>
+    </RouterLink>
 
     <nav class="app-nav" aria-label="Menu utama">
-      <ul>
-        <li v-for="menu in menus" :key="menu.route" class="py-2">
+      <ul class="space-y-1">
+        <li v-for="menu in menus" :key="menu.route">
           <RouterLink
             :to="menu.route"
-            class="border-b-3 border-transparent pb-0.5 whitespace-nowrap"
-            exact-active-class="is-active border-primary/30!"
+            :class="[
+              'flex min-h-11 items-center gap-3 rounded-md px-3 text-sm hover:bg-muted',
+              { 'is-active bg-accent font-bold text-accent-foreground': isActive(menu.route) }
+            ]"
           >
-            <span class="mr-3" aria-hidden="true">{{ menu.icon }}</span>
+            <component :is="menu.icon" v-if="menu.icon" class="size-5 shrink-0" aria-hidden="true" />
             {{ menu.name }}
           </RouterLink>
         </li>
       </ul>
     </nav>
+
+    <p class="px-3 text-xs text-muted-foreground">Mengetahui, memahami, menyadari ke mana kita akan pergi.</p>
   </div>
 </template>
 
 <script setup>
+import { useActiveMenu } from '@/utils/navigation'
+
 defineProps({
   menus: { type: Array, default: () => [] }
 })
+
+const { isActive } = useActiveMenu()
 </script>

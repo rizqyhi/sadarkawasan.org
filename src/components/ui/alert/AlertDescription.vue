@@ -11,15 +11,15 @@ const props = defineProps({
 </script>
 
 <template>
-  <td
-    data-slot="table-cell"
+  <div
+    data-slot="alert-description"
     :class="
       cn(
-        'p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0 *:[[role=checkbox]]:translate-y-0.5',
+        'text-muted-foreground col-start-2 text-sm [&_p]:leading-relaxed',
         props.class,
       )
     "
   >
     <slot />
-  </td>
+  </div>
 </template>

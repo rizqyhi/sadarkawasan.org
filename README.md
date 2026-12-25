@@ -22,7 +22,9 @@ npm run serve
 
 Komponen shadcn-vue ada di `src/components/ui`. Untuk menambah komponen baru: `npx shadcn-vue@latest add <nama>`.
 
-Latar peta memakai Google Maps. Isi `VUE_APP_GMAPS_KEY` di `.env.local` untuk menghilangkan tanda air "For development purposes only".
+Status kunjungan tiap kawasan mengikuti jenisnya, dan diatur lewat `visit` di `src/services/conservationAreaTypes.js`.
+
+Latar peta memakai Google Maps jika `VUE_APP_GMAPS_KEY` diisi di `.env.local`. Tanpa kunci tersebut, peta memakai garis batas Indonesia dari `public/data`.
 
 ## Basis data
 

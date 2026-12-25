@@ -29,14 +29,13 @@ describe('Showing main app', () => {
     expect(wrapper.find('.view').text()).toBe('Tentang')
   })
 
-  it('opens the mobile menu, and closes it after navigating', async () => {
-    await wrapper.find('header button').trigger('click')
-    await flushPromises()
-    const sheet = document.querySelector('[data-slot="sheet-content"]')
-    expect(sheet.querySelectorAll('.app-nav a')).toHaveLength(menus.length)
+  it('offers the same menu in the tab bar for small screens', async () => {
+    const tabBar = wrapper.find('.tab-bar')
+    expect(tabBar.findAll('a').map(link => link.attributes('href'))).toEqual(menus.map(menu => menu.route))
+    expect(tabBar.find('a[aria-current="page"]').text()).toBe('Tentang')
 
-    sheet.querySelector('.app-nav a[href="/blog"]').click()
+    await tabBar.find('a[href="/blog"]').trigger('click')
     await flushPromises()
-    expect(document.querySelector('[data-slot="sheet-content"][data-state="open"]')).toBe(null)
+    expect(tabBar.find('a[aria-current="page"]').text()).toBe('Blog')
   })
 })
