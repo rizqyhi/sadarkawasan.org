@@ -36,8 +36,8 @@ export function getSignSize (zoom) {
 export const shouldAnimate = () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 // The same colours as --sea and --land in app.css, quiet enough for the signs to stand out
-export function getBaseMapStyles () {
-  if (!window.matchMedia('(prefers-color-scheme: dark)').matches) {
+export function getBaseMapStyles (isDark) {
+  if (!isDark) {
     return [
       { stylers: [{ saturation: -45 }, { lightness: 10 }] },
       { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#b0e4f7' }] }

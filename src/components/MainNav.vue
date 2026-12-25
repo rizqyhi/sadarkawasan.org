@@ -1,5 +1,5 @@
 <template>
-  <div class="flex flex-col gap-6 p-4">
+  <div class="flex min-h-full flex-col gap-6 p-4">
     <RouterLink to="/" class="app-title flex items-center gap-3 px-2 pt-2">
       <img src="../assets/logo.png" alt="" class="size-12">
       <span class="text-xl leading-tight font-bold">Sadar<br>Kawasan</span>
@@ -23,10 +23,13 @@
     </nav>
 
     <p class="px-3 text-xs text-muted-foreground">Mengetahui, memahami, menyadari ke mana kita akan pergi.</p>
+
+    <ThemeSwitcher class="mt-auto" />
   </div>
 </template>
 
 <script setup>
+import ThemeSwitcher from '@/components/ThemeSwitcher.vue'
 import { useActiveMenu } from '@/utils/navigation'
 
 defineProps({

@@ -2,8 +2,8 @@
 @import "tw-animate-css";
 @import "leaflet/dist/leaflet.css";
 
-/* Light and dark follow the visitor's system setting */
-@custom-variant dark (@media (prefers-color-scheme: dark));
+/* src/utils/theme.js puts .dark on <html>, from the visitor's choice or their system setting */
+@custom-variant dark (&:where(.dark, .dark *));
 
 /*
   Palette from the logo:
@@ -11,7 +11,7 @@
   lake #39c1f1, sky #e3f7fa, sun #ffe479, sun glow #e9f2db
 */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --radius: 0.75rem;
 
   --background: #f1f9fa;
@@ -49,31 +49,31 @@
   --tabbar: calc(3.75rem + env(safe-area-inset-bottom));
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #081c18;
-    --foreground: #e3f7fa;
-    --card: #102a25;
-    --card-foreground: #e3f7fa;
-    --popover: #16342e;
-    --popover-foreground: #e3f7fa;
-    --primary: #7fdcca;
-    --primary-foreground: #06231e;
-    --secondary: #1c3f38;
-    --secondary-foreground: #e3f7fa;
-    --muted: #17352f;
-    --muted-foreground: #b0cdc6;
-    --accent: #155a4e;
-    --accent-foreground: #e3f7fa;
-    --destructive: #ff9a9f;
-    --border: #25493f;
-    --input: #6d938a;
-    --ring: #7fdcca;
+.dark {
+  color-scheme: dark;
 
-    --sea: #0d3a4a;
-    --land: #23503b;
-    --coast: #43a16c;
-  }
+  --background: #081c18;
+  --foreground: #e3f7fa;
+  --card: #102a25;
+  --card-foreground: #e3f7fa;
+  --popover: #16342e;
+  --popover-foreground: #e3f7fa;
+  --primary: #7fdcca;
+  --primary-foreground: #06231e;
+  --secondary: #1c3f38;
+  --secondary-foreground: #e3f7fa;
+  --muted: #17352f;
+  --muted-foreground: #b0cdc6;
+  --accent: #155a4e;
+  --accent-foreground: #e3f7fa;
+  --destructive: #ff9a9f;
+  --border: #25493f;
+  --input: #6d938a;
+  --ring: #7fdcca;
+
+  --sea: #0d3a4a;
+  --land: #23503b;
+  --coast: #43a16c;
 }
 
 @media (prefers-contrast: more) {

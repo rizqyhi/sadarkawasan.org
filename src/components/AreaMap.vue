@@ -21,13 +21,14 @@
 </template>
 
 <script setup>
-import { onActivated, onBeforeUnmount, onMounted, shallowRef } from 'vue'
+import { onActivated, onBeforeUnmount, onMounted, shallowRef, watch } from 'vue'
 import 'leaflet'
 import { Minus, Plus } from '@lucide/vue'
 import GoogleMutant from 'leaflet.gridlayer.googlemutant/src/Leaflet.GoogleMutant.mjs'
 import { LControlZoom, LGeoJson, LMap } from '@vue-leaflet/vue-leaflet'
 import { fetchOutline, getBaseMapStyles, getSignSize, hasBaseMap, loadGoogleMaps } from '@/utils/map'
 import { getIconHtml } from '@/utils/signs'
+import { isDark } from '@/utils/theme'
 
 const emit = defineEmits(['ready'])
 
@@ -40,6 +41,7 @@ const zoomOutIcon = getIconHtml(Minus)
 const outline = shallowRef(null)
 const outlineStyle = () => ({ className: 'map-land' })
 let map = null
+let googleLayer = null
 let isUnmounted = false
 
 function setUp (leafletMap) {
@@ -51,21 +53,34 @@ function setUp (leafletMap) {
   resizeSigns()
 
   if (hasBaseMap) {
-    addGoogleLayer()
+    showGoogleMaps()
   }
 }
 
-async function addGoogleLayer () {
+async function showGoogleMaps () {
   try {
     await loadGoogleMaps()
     if (!isUnmounted) {
-      map.addLayer(new GoogleMutant({ type: 'terrain', maxZoom: 21, maxNativeZoom: 21, styles: getBaseMapStyles() }))
+      addGoogleLayer()
       map.getContainer().classList.add('has-base-map')
     }
   } catch (err) {
     console.warn(err.message)
   }
 }
+
+function addGoogleLayer () {
+  googleLayer?.remove()
+  googleLayer = new GoogleMutant({
+    type: 'terrain',
+    maxZoom: 21,
+    maxNativeZoom: 21,
+    styles: getBaseMapStyles(isDark.value)
+  }).addTo(map)
+}
+
+// Google draws its own colours, so the layer has to be made again
+watch(isDark, () => googleLayer && addGoogleLayer())
 
 onMounted(async () => {
   try {
