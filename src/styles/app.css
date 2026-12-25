@@ -33,7 +33,8 @@
   --input: #66857f;
   --ring: #155a4e;
 
-  /* Road sign colours: only ever used for the visiting status of an area.
+  /* Road sign colours: only ever used for the visiting status of an area
+     and for what may be done there.
      Yellow and green come from the logo. It has no red, but a ban has to stay red. */
   --sign-closed: #b3202c;
   --sign-closed-ink: #fff;
@@ -41,6 +42,11 @@
   --sign-limited-ink: #0c2f29;
   --sign-open: #1f7a57;
   --sign-open-ink: #fff;
+
+  /* The same colours for text on the page, where the yellow itself would be too light to read */
+  --sign-closed-text: #b3202c;
+  --sign-limited-text: #805300;
+  --sign-open-text: #1a6b4c;
 
   --sea: #b0e4f7;
   --land: #e9f2db;
@@ -70,6 +76,10 @@
   --border: #25493f;
   --input: #6d938a;
   --ring: #7fdcca;
+
+  --sign-closed-text: #ff9a9f;
+  --sign-limited-text: #ffe479;
+  --sign-open-text: #86dc9f;
 
   --sea: #0d3a4a;
   --land: #23503b;
@@ -135,6 +145,9 @@
   --color-sign-limited-ink: var(--sign-limited-ink);
   --color-sign-open: var(--sign-open);
   --color-sign-open-ink: var(--sign-open-ink);
+  --color-sign-closed-text: var(--sign-closed-text);
+  --color-sign-limited-text: var(--sign-limited-text);
+  --color-sign-open-text: var(--sign-open-text);
 }
 
 @layer base {
