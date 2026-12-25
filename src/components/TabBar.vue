@@ -1,5 +1,6 @@
 <template>
-  <nav
+  <motion.nav
+    layout-root
     class="tab-bar fixed inset-x-0 bottom-0 z-20 h-(--tabbar) border-t bg-card pb-[env(safe-area-inset-bottom)] wide:hidden"
     aria-label="Menu utama"
   >
@@ -12,17 +13,20 @@
             isActive(menu.route) ? 'is-active font-bold text-primary' : 'text-muted-foreground'
           ]"
         >
-          <span :class="['rounded-full px-3.5 py-1', { 'bg-accent': isActive(menu.route) }]">
+          <span class="relative isolate px-3.5 py-1">
+            <SlidingPill v-if="isActive(menu.route)" name="tab" class="rounded-full bg-accent" />
             <component :is="menu.icon" class="size-5" aria-hidden="true" />
           </span>
           {{ menu.short }}
         </RouterLink>
       </li>
     </ul>
-  </nav>
+  </motion.nav>
 </template>
 
 <script setup>
+import { motion } from 'motion-v'
+import SlidingPill from '@/components/SlidingPill.vue'
 import { useActiveMenu } from '@/utils/navigation'
 
 defineProps({

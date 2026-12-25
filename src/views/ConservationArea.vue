@@ -20,7 +20,7 @@
         </div>
       </div>
 
-      <div :class="['min-h-0 flex-1 overflow-y-auto pb-20 wide:block wide:pb-0', { hidden: !isListShown }]">
+      <div ref="list" :class="['min-h-0 flex-1 overflow-y-auto pb-20 wide:block wide:pb-0', { hidden: !isListShown }]">
         <LoadError v-if="hasFailed" class="m-4 w-auto" title="Data kawasan tidak dapat dimuat" @retry="load" />
         <Loading v-else-if="isLoading" :rows="8" class="p-4" />
         <template v-else>
@@ -43,6 +43,7 @@
           :options="{ keyboard: false }"
           :icon="getSignIcon(getVisitStatus(area.type).id, isActive(area))"
           :z-index-offset="getZIndex(area)"
+          @ready="land($event, area)"
           @click="select(area)"
         >
           <LTooltip :options="{ direction: 'top' }">{{ area.name }}</LTooltip>
@@ -50,12 +51,19 @@
       </AreaMap>
 
       <!-- Leaves the zoom buttons and the map credits uncovered -->
-      <AreaCard
-        v-if="selectedArea"
-        :area="selectedArea"
-        class="absolute right-18 bottom-3 left-3 z-10 max-w-80"
-        @close="selectedArea = null"
-      />
+      <AnimatePresence>
+        <motion.div
+          v-if="selectedArea"
+          key="card"
+          :initial="{ opacity: 0, y: 32 }"
+          :animate="{ opacity: 1, y: 0 }"
+          :exit="{ opacity: 0, y: 16, transition: leave }"
+          :transition="settle"
+          class="absolute right-18 bottom-3 left-3 z-10 max-w-80"
+        >
+          <AreaCard :area="selectedArea" @close="selectedArea = null" />
+        </motion.div>
+      </AnimatePresence>
     </div>
 
     <Button
@@ -70,9 +78,10 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref, shallowRef, watch } from 'vue'
+import { computed, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { List, Map } from '@lucide/vue'
+import { animate, AnimatePresence, motion } from 'motion-v'
 import { useMediaQuery, watchDebounced } from '@vueuse/core'
 import { LMarker, LTooltip } from '@vue-leaflet/vue-leaflet'
 import AreaCard from '@/components/AreaCard.vue'
@@ -87,7 +96,8 @@ import { Button } from '@/components/ui/button'
 import conservationAreaService from '@/services/conservationAreaService'
 import { allTypes, getVisitStatus } from '@/services/visitStatus'
 import { filterAreas } from '@/utils'
-import { getSignIcon, INDONESIA, shouldAnimate } from '@/utils/map'
+import { getSignIcon, INDONESIA } from '@/utils/map'
+import { land as landing, leave, settle, shouldAnimate } from '@/utils/motion'
 
 const route = useRoute()
 const isWide = useMediaQuery('(min-width: 56.25rem)')
@@ -99,7 +109,9 @@ const selectedTypes = ref(allTypes)
 const isListShown = ref(false)
 const highlightedId = ref(null)
 const selectedArea = shallowRef(null)
+const list = useTemplateRef('list')
 let map = null
+let haveSignsLanded = false
 
 const filteredAreas = computed(() => filterAreas(areas.value, {
   types: selectedTypes.value,
@@ -124,6 +136,20 @@ function setUp (leafletMap) {
   map.on('click', () => {
     selectedArea.value = null
   })
+}
+
+// The first time, the signs land from west to east: "dari Sabang sampai Merauke"
+function land (marker, { lng }) {
+  if (haveSignsLanded || !shouldAnimate()) return
+
+  const [west, east] = INDONESIA.map(corner => corner[1])
+  const delay = Math.max(0, (lng - west) / (east - west)) * 0.7
+
+  animate(
+    marker.getElement().firstElementChild,
+    { opacity: [0, 1], transform: ['translateY(-14px) scale(.3)', 'translateY(0px) scale(1)'] },
+    { ...landing, delay, opacity: { duration: 0.15, delay } }
+  )
 }
 
 function select (area) {
@@ -178,5 +204,18 @@ watch(() => route.query.jenis, type => {
   }
 }, { immediate: true })
 
-onMounted(load)
+// On small screens the list comes up over the map
+watch(isListShown, isShown => {
+  if (isShown && !isWide.value && shouldAnimate()) {
+    animate(list.value, { opacity: [0, 1], y: [24, 0] }, settle)
+  }
+}, { flush: 'post' })
+
+onMounted(async () => {
+  await load()
+  // Signs that come back after a search or filter should just be there
+  setTimeout(() => {
+    haveSignsLanded = true
+  }, 500)
+})
 </script>

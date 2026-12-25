@@ -3,18 +3,18 @@
     <template #header>Tentang #SadarKawasan</template>
 
     <div class="max-w-prose space-y-12">
-      <section>
+      <Reveal as="section">
         <SectionTitle>Kampanye</SectionTitle>
         <p>Sadar kawasan merupakan media kampanye di sosial media untuk menghimbau masyarakat tidak mendatangi kawasan Cagar Alam untuk kepentingan pariwisata dan mengembalikan Cagar Alam ke fungsi awalnya yang hanya boleh didatangi untuk kepentingan penelitian.</p>
-      </section>
+      </Reveal>
 
-      <section>
+      <Reveal as="section" :order="1">
         <SectionTitle>Situs ini</SectionTitle>
         <p class="mb-4">Situs ini dibangun sebagai media pelengkap kampanye #SadarKawasan, sekaligus sebagai referensi data status kawasan konservasi di Indonesia. Harapan kami, dengan situs ini masyarakat dapat mengetahui status dari suatu kawasan sebelum mengunjungi kawasan tersebut. Dan pada akhirnya turut berkontribusi dalam menjaga keseimbangan ekosistem kawasan konservasi di Indonesia.</p>
         <p>Kode sumber dan data pada situs ini bersifat terbuka. Siapa saja bisa berkontribusi untuk turut mengembangkan atau memperkaya data kawasan. Data yang dimasukkan tentu saja harus berasal dari sumber yang valid.</p>
-      </section>
+      </Reveal>
 
-      <section>
+      <Reveal as="section" :order="2">
         <SectionTitle>Tautan</SectionTitle>
         <ul>
           <li v-for="link in links" :key="link.url" class="border-t last:border-b">
@@ -27,7 +27,7 @@
             </a>
           </li>
         </ul>
-      </section>
+      </Reveal>
     </div>
   </Page>
 </template>
@@ -35,6 +35,7 @@
 <script setup>
 import { ExternalLink } from '@lucide/vue'
 import Page from '@/components/Page.vue'
+import Reveal from '@/components/Reveal.vue'
 import SectionTitle from '@/components/SectionTitle.vue'
 
 const links = [

@@ -11,10 +11,11 @@
           <RouterLink
             :to="menu.route"
             :class="[
-              'flex min-h-11 items-center gap-3 rounded-md px-3 text-sm hover:bg-muted',
-              { 'is-active bg-accent font-bold text-accent-foreground': isActive(menu.route) }
+              'relative isolate flex min-h-11 items-center gap-3 rounded-md px-3 text-sm hover:bg-muted',
+              { 'is-active font-bold text-accent-foreground': isActive(menu.route) }
             ]"
           >
+            <SlidingPill v-if="isActive(menu.route)" name="menu" class="rounded-md bg-accent" />
             <component :is="menu.icon" v-if="menu.icon" class="size-5 shrink-0" aria-hidden="true" />
             {{ menu.name }}
           </RouterLink>
@@ -29,6 +30,7 @@
 </template>
 
 <script setup>
+import SlidingPill from '@/components/SlidingPill.vue'
 import ThemeSwitcher from '@/components/ThemeSwitcher.vue'
 import { useActiveMenu } from '@/utils/navigation'
 

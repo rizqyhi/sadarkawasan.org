@@ -7,7 +7,7 @@
 
     <section v-for="group in groups" :key="group.name" class="mb-8">
       <SectionTitle>{{ group.name }}</SectionTitle>
-      <ConservationType v-for="item in group.areas" :key="item.name" :area="item" />
+      <Reveal v-for="item in group.areas" :key="item.name"><ConservationType :area="item" /></Reveal>
     </section>
   </Page>
 </template>
@@ -15,6 +15,7 @@
 <script setup>
 import ConservationType from '@/components/ConservationType.vue'
 import Page from '@/components/Page.vue'
+import Reveal from '@/components/Reveal.vue'
 import SectionTitle from '@/components/SectionTitle.vue'
 import conservationAreaTypes from '@/services/conservationAreaTypes'
 

@@ -6,7 +6,9 @@
     <LoadError v-if="hasFailed" title="Tulisan tidak dapat dimuat" @retry="load" />
     <Loading v-else-if="isLoading" :rows="4" />
     <p v-else-if="!posts.length">Belum ada tulisan.</p>
-    <BlogPost v-for="post in posts" v-else :key="post.id" :post="post" />
+    <template v-else>
+      <Reveal v-for="post in posts" :key="post.id"><BlogPost :post="post" /></Reveal>
+    </template>
   </Page>
 </template>
 
@@ -16,6 +18,7 @@ import BlogPost from '@/components/BlogPost.vue'
 import LoadError from '@/components/LoadError.vue'
 import Loading from '@/components/Loading.vue'
 import Page from '@/components/Page.vue'
+import Reveal from '@/components/Reveal.vue'
 import blogService from '@/services/blogService'
 
 const posts = shallowRef([])

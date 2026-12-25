@@ -23,6 +23,7 @@
     "idb": "^8.0.4",
     "leaflet": "^1.9.4",
     "leaflet.gridlayer.googlemutant": "^0.16.0",
+    "motion-v": "^2.15.0",
     "register-service-worker": "^1.7.2",
     "reka-ui": "^2.13.0",
     "sql.js": "~1.8.0",

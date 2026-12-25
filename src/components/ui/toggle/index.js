@@ -11,7 +11,7 @@ export const toggleVariants = cva(
         outline:
           "border border-input bg-transparent shadow-xs hover:bg-accent hover:text-accent-foreground",
         segment:
-          "text-foreground hover:text-foreground data-[state=on]:bg-card dark:data-[state=on]:bg-input/45 data-[state=on]:font-bold data-[state=on]:text-foreground data-[state=on]:shadow-sm",
+          "relative isolate text-foreground hover:bg-transparent hover:text-foreground data-[state=on]:bg-transparent data-[state=on]:font-bold data-[state=on]:text-foreground",
       },
       size: {
         default: "h-9 px-2 min-w-9",

@@ -1,20 +1,35 @@
 <template>
-  <section :class="['rounded-xl p-1.5', plates[status.id]]" aria-labelledby="visit-status">
+  <motion.section
+    :initial="{ opacity: 0, y: 12 }"
+    :animate="{ opacity: 1, y: 0 }"
+    :transition="settle"
+    :class="['rounded-xl p-1.5', plates[status.id]]"
+    aria-labelledby="visit-status"
+  >
     <!-- With large text the sign moves above the words -->
     <div class="flex flex-wrap items-center gap-4 rounded-lg border-2 border-current px-4 py-4 sm:gap-6 sm:px-6">
-      <VisitSign :status="status.id" class="size-14 sm:size-18" />
+      <!-- The answer people came for: the sign is put up last, and stands out by it -->
+      <motion.span
+        :initial="{ opacity: 0, scale: 0.4, rotate: -20 }"
+        :animate="{ opacity: 1, scale: 1, rotate: 0 }"
+        :transition="{ ...land, delay: 0.15 }"
+      >
+        <VisitSign :status="status.id" class="size-14 sm:size-18" />
+      </motion.span>
       <div class="min-w-0 flex-1 basis-48">
         <h2 id="visit-status" class="text-2xl font-bold sm:text-3xl">{{ status.label }}</h2>
         <p class="mt-1 text-sm sm:text-base">{{ advice }}</p>
       </div>
     </div>
-  </section>
+  </motion.section>
 </template>
 
 <script setup>
 import { computed } from 'vue'
+import { motion } from 'motion-v'
 import VisitSign from '@/components/VisitSign.vue'
 import { getType, getVisitStatus } from '@/services/visitStatus'
+import { land, settle } from '@/utils/motion'
 
 const props = defineProps({
   type: { type: String, required: true }

@@ -1,12 +1,19 @@
 <template>
   <div>
     <ul class="grid gap-x-8 sm:grid-cols-2">
-      <li v-for="(name, i) in shownNames" :key="i" class="border-b py-2 text-sm first-letter:uppercase">
+      <motion.li
+        v-for="(name, i) in shownNames"
+        :key="i"
+        :initial="i >= limit && { opacity: 0, y: 8 }"
+        :animate="{ opacity: 1, y: 0 }"
+        :transition="{ ...settle, delay: Math.min((i - limit) * 0.02, 0.3) }"
+        class="border-b py-2 text-sm first-letter:uppercase"
+      >
         <template v-for="(part, j) in name" :key="j">
           <em v-if="part.startsWith('(')" class="text-muted-foreground">{{ part }}</em>
           <template v-else>{{ part }}</template>
         </template>
-      </li>
+      </motion.li>
     </ul>
     <Button v-if="names.length > limit" variant="outline" class="mt-4 h-11" @click="isExpanded = !isExpanded">
       {{ isExpanded ? 'Tampilkan lebih sedikit' : `Tampilkan semua (${names.length})` }}
@@ -16,8 +23,10 @@
 
 <script setup>
 import { computed, ref } from 'vue'
+import { motion } from 'motion-v'
 import { Button } from '@/components/ui/button'
 import { splitNames } from '@/utils'
+import { settle } from '@/utils/motion'
 
 const props = defineProps({
   text: { type: String, required: true }

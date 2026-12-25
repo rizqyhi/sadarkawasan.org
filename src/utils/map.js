@@ -33,8 +33,6 @@ export function getSignSize (zoom) {
   return '2rem'
 }
 
-export const shouldAnimate = () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
 // The same colours as --sea and --land in app.css, quiet enough for the signs to stand out
 export function getBaseMapStyles (isDark) {
   if (!isDark) {

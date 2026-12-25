@@ -22,6 +22,8 @@ npm run serve
 
 Komponen shadcn-vue ada di `src/components/ui`. Untuk menambah komponen baru: `npx shadcn-vue@latest add <nama>`.
 
+Animasi memakai [Motion for Vue](https://motion.dev/docs/vue). Durasi dan gerakannya diatur di `src/utils/motion.js`; pengunjung yang memilih "kurangi gerakan" di perangkatnya hanya melihat perubahan halus tanpa pergeseran.
+
 Status kunjungan tiap kawasan mengikuti jenisnya, dan diatur lewat `visit` di `src/services/conservationAreaTypes.js`.
 
 Latar peta memakai Google Maps jika `VUE_APP_GMAPS_KEY` diisi di `.env.local`. Tanpa kunci tersebut, peta memakai garis batas Indonesia dari `public/data`.

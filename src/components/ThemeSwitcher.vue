@@ -18,6 +18,7 @@
         :title="name"
         class="h-8 w-9 px-0"
       >
+        <SlidingPill v-if="id === theme" name="theme" class="rounded-md bg-card shadow-sm dark:bg-input/45" />
         <component :is="icon" aria-hidden="true" />
       </ToggleGroupItem>
     </ToggleGroup>
@@ -25,6 +26,7 @@
 </template>
 
 <script setup>
+import SlidingPill from '@/components/SlidingPill.vue'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { theme, themes } from '@/utils/theme'
 

@@ -15,6 +15,7 @@
       :title="option.label"
       class="h-10 gap-1 px-1 text-xs"
     >
+      <SlidingPill v-if="option.id === current" name="status" class="rounded-md bg-card shadow-sm dark:bg-input/45" />
       <VisitSign v-if="option.id !== 'all'" :status="option.id" class="size-4" />
       {{ option.short }}
     </ToggleGroupItem>
@@ -24,6 +25,7 @@
 <script setup>
 import { computed } from 'vue'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import SlidingPill from '@/components/SlidingPill.vue'
 import VisitSign from '@/components/VisitSign.vue'
 import { allTypes, getTypesByStatus, visitStatuses } from '@/services/visitStatus'
 
