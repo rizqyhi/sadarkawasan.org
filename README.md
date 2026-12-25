@@ -26,7 +26,7 @@ Animasi memakai [Motion for Vue](https://motion.dev/docs/vue). Durasi dan geraka
 
 Status kunjungan tiap kawasan mengikuti jenisnya, dan diatur lewat `visit` di `src/services/conservationAreaTypes.js`.
 
-Latar peta memakai Google Maps jika `VUE_APP_GMAPS_KEY` diisi di `.env.local`. Tanpa kunci tersebut, peta memakai garis batas Indonesia dari `public/data`.
+Latar peta memakai [OpenStreetMap](https://www.openstreetmap.org) dan tidak memerlukan kunci. Jika petanya tidak dapat dimuat, misalnya saat luring, peta memakai garis batas Indonesia dari `public/data`. Alamat petanya ada di `TILE_URL` di `src/utils/map.js`; perhatikan [aturan pemakaiannya](https://operations.osmfoundation.org/policies/tiles/).
 
 ## Basis data
 

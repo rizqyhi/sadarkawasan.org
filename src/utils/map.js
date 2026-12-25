@@ -3,11 +3,14 @@ import { checkFetchStatus } from '@/utils'
 import { getIconHtml, signs } from '@/utils/signs'
 
 export const INDONESIA = [[-11, 95], [6, 141]]
-export const hasBaseMap = Boolean(import.meta.env.VUE_APP_GMAPS_KEY)
+
+// Free to use while the credits stay visible and tiles are not saved for offline use:
+// https://operations.osmfoundation.org/policies/tiles/
+export const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
+export const TILE_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">Kontributor OpenStreetMap</a>'
 
 const icons = {}
 let outline = null
-let googleMaps = null
 
 export function getSignIcon (status, isActive = false) {
   const key = `${status}-${isActive}`
@@ -33,26 +36,7 @@ export function getSignSize (zoom) {
   return '2rem'
 }
 
-// The same colours as --sea and --land in app.css, quiet enough for the signs to stand out
-export function getBaseMapStyles (isDark) {
-  if (!isDark) {
-    return [
-      { stylers: [{ saturation: -45 }, { lightness: 10 }] },
-      { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#b0e4f7' }] }
-    ]
-  }
-
-  return [
-    { elementType: 'geometry', stylers: [{ color: '#23503b' }] },
-    { elementType: 'labels.text.fill', stylers: [{ color: '#b0cdc6' }] },
-    { elementType: 'labels.text.stroke', stylers: [{ color: '#102a25' }] },
-    { elementType: 'labels.icon', stylers: [{ visibility: 'off' }] },
-    { featureType: 'road', elementType: 'geometry', stylers: [{ color: '#346b50' }] },
-    { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#0d3a4a' }] }
-  ]
-}
-
-// Outline of Indonesia, so the map is still usable without Google Maps
+// Outline of Indonesia, so the map is still usable without OpenStreetMap
 export function fetchOutline () {
   if (!outline) {
     outline = fetch(`${import.meta.env.BASE_URL}data/indonesia.min.geojson`)
@@ -65,28 +49,4 @@ export function fetchOutline () {
   }
 
   return outline
-}
-
-export function loadGoogleMaps () {
-  if (!googleMaps) {
-    googleMaps = new Promise((resolve, reject) => {
-      const script = document.createElement('script')
-      const params = new URLSearchParams({
-        key: import.meta.env.VUE_APP_GMAPS_KEY || '',
-        language: 'id',
-        region: 'ID'
-      })
-
-      script.src = `https://maps.googleapis.com/maps/api/js?${params}`
-      script.onload = resolve
-      script.onerror = () => {
-        googleMaps = null
-        script.remove()
-        reject(new Error('Google Maps could not be loaded'))
-      }
-      document.head.appendChild(script)
-    })
-  }
-
-  return googleMaps
 }

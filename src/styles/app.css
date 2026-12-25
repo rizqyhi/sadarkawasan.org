@@ -192,6 +192,11 @@
   display: none;
 }
 
+/* OpenStreetMap only has light tiles. Turning the hue back keeps water blue and forest green */
+.dark .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(1.2) contrast(.8);
+}
+
 .map-boundary {
   fill: var(--primary);
   fill-opacity: .15;

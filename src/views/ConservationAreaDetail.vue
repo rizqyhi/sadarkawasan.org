@@ -91,7 +91,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import conservationAreaService from '@/services/conservationAreaService'
 import { getType, getVisitStatus } from '@/services/visitStatus'
 import { splitNames } from '@/utils'
-import { getSignIcon, hasBaseMap } from '@/utils/map'
+import { getSignIcon } from '@/utils/map'
 
 const route = useRoute()
 const area = shallowRef(null)
@@ -116,8 +116,7 @@ function showArea (map) {
   if (boundaries.length) {
     map.fitBounds(boundaries.map(point => [point.lat, point.lng]), { padding: [16, 16], animate: false })
   } else {
-    // Our own outline has too little detail to zoom in further
-    map.setView([lat, lng], hasBaseMap ? 9 : 6, { animate: false })
+    map.setView([lat, lng], 10, { animate: false })
   }
 }
 
